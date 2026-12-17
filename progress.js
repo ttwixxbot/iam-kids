@@ -74,12 +74,14 @@ function renderJournal() {
       window.Guide?.items?.[g.id]?.goal||g.tools;
     return `<article class="next"><small>${retry?'Вернуться к игре':'Идея для следующей игры'} · ${groups[g.k]}</small><h2>${g.title}</h2><p>${why}</p>${btn('game:'+g.id,'Открыть игру','cta')}</article>`;
   }
-  const observation=l=>`<div class="event"><small>${esc(l.date)}${l.mode==null?'':' · '+Guide.levels[l.mode].title}</small><b>${result[l.res]}</b>${l.note?'<p>'+esc(l.note)+'</p>':''}</div>`;
+  const observation=l=>`<div class="event"><small>${esc(l.date)}${l.mode==null?'':' · '+Guide.levels[l.mode].title}</small><b>${result[l.res]}</b>${l.signal?'<p>Слово или жест · '+esc(l.signal)+'</p>':''}${l.note?'<p>'+esc(l.note)+'</p>':''}</div>`;
   function overview(){
     const list=relevant(),now=dates(0),prev=dates(view.days),recent=sample(list,now),active=new Set(recent.map(x=>x.date));
     const calendar=now.map((key,j)=>`<span aria-label="${key}, записей ${recent.filter(l=>l.date===key).length}" class="${active.has(key)?'played':''}">${day(view.days-1-j).getDate()}</span>`).join('');
     let output=segments('days',[7,28],['7 дней','28 дней'])+chooser()+`<div class="hero"><small>${span(0)}</small><div class="headline"><div><strong>${active.size}</strong> из ${view.days} дней</div><small>Записей · ${recent.length}</small></div><div class="daygrid">${calendar}</div><small class="key">День с записью · рамка обозначает сегодня</small></div>`;
-    if(!list.length)return output+'<article><h2>Первое наблюдение</h2><p>После игры отметьте, что получилось. Добавьте конкретную деталь, например «Сам подвинул чашку мишке».</p></article>'+nextGame();
+    const signals=recent.filter(l=>l.signal)
+ if(signals.length)output+='<article><h2>Слова, звуки и жесты</h2><p>'+[...new Set(signals.map(l=>esc(l.signal)))].join(' · ')+'</p><small>Из ваших наблюдений за период</small></article>'
+ if(!list.length)return output+'<article><h2>Первое наблюдение</h2><p>После игры отметьте, что получилось. Добавьте конкретную деталь, например «Сам подвинул чашку мишке».</p></article>'+nextGame();
     const seen=new Set([...recent,...sample(list,prev)].map(l=>l.id));
     output+=nextGame()+`<article><h2>Два периода</h2><p>Ранее · ${span(view.days)}<br>Сейчас · ${span(0)}</p>${blocks(list,prev,now)}<small class="tip">Прочерк означает, что записей нет. В разные дни игры могут отличаться. Сравнивайте попытки в одной и той же игре.</small></article>`;
     if(seen.size)output+='<h2>По навыкам</h2><p>Откройте игру, чтобы сравнить наблюдения за оба периода.</p>';
@@ -97,7 +99,7 @@ function renderJournal() {
     }).join('')+(list.length>view.limit?button('more',0,'Показать ещё'):'')+(!list.length?'<article>Пока нет записей по этому выбору.</article>':'');
   }
   const saved=page==='note';
-  show(styles+`<div id="journal"><h1>Дневник</h1>${saved?'<p role="status" class="status">Наблюдение добавлено · '+db[s.logs[0].id].title+'</p>':''}<div id="journalControls"></div><div id="journalContent"></div><div id="journalFoot">${btn('export','Скачать анкеты и все записи')}<small class="tip">Записи хранятся в этом браузере. В файле могут быть личные сведения. Перед отправкой проверьте его содержимое.</small></div></div>`,'diary');
+  show(styles+`<div id="journal"><h1>Дневник</h1>${saved?'<p role="status" class="status">Наблюдение добавлено · '+db[s.logs[0].id].title+'</p>':''}${saved&&s.logs[0]?.route&&s.logs[0].route===s.route?.id?btn('today','Вернуться к плану','cta'):''}<div id="journalControls"></div><div id="journalContent"></div><div id="journalFoot">${btn('export','Скачать анкеты и все записи')}<small class="tip">Записи хранятся в этом браузере. В файле могут быть личные сведения. Перед отправкой проверьте его содержимое.</small></div></div>`,'diary');
   const root=$('#journal'),content=$('#journalContent');
   function paint(){
     $('#journalControls').innerHTML=segments('tab',[0,1,2],['Обзор','Записи','Анкеты']);
@@ -117,12 +119,12 @@ function renderJournal() {
     const action=b.dataset.j,n=+b.value;
     if(action==='editnote'){
       const l=s.logs[n],item=b.closest('article');
-      item.innerHTML='<h3>'+db[l.id].title+'</h3><label>Что получилось?<select>'+result.map((t,i)=>(db[l.id].k===3&&i>=4||db[l.id].k!==3&&i<4||l.res===i)?'<option value="'+i+'" '+(l.res===i?'selected':'')+'>'+t+'</option>':'').join('')+'</select></label><label>Заметка<textarea maxlength="500" rows="4"></textarea></label>'+button('keep',n,'Сохранить изменения')+button('cancel',n,'Отмена');
+      item.innerHTML='<h3>'+db[l.id].title+'</h3><label>Что получилось?<select>'+result.map((t,i)=>(db[l.id].k===3&&i>=4||db[l.id].k!==3&&i<4||l.res===i)?'<option value="'+i+'" '+(l.res===i?'selected':'')+'>'+t+'</option>':'').join('')+'</select></label><label>Слово или жест<input maxlength="60" class="signal" value="'+esc(l.signal||'')+'"></label><label>Заметка<textarea maxlength="500" rows="4"></textarea></label>'+button('keep',n,'Сохранить изменения')+button('cancel',n,'Отмена');
       const area=item.querySelector('textarea');area.value=l.note||'';area.focus();return
     }
     if(action==='keep'){
       const item=b.closest('article');
-      Object.assign(s.logs[n],{note:item.querySelector('textarea').value,res:+item.querySelector('select').value});save();
+      Object.assign(s.logs[n],{signal:item.querySelector('.signal').value.trim(),note:item.querySelector('textarea').value,res:+item.querySelector('select').value});save();
     }
     if(action==='tab'||action==='days'){view[action]=n;if(action==='tab')view.only=null}
     if(action==='more')view.limit+=10;

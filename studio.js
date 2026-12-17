@@ -4,6 +4,7 @@ let searchText='',styleId=1
 const modeFor=g=>{
  const prev=s.logs.filter(l=>l.id===g.id)
  if(g.k===3)return 0
+ if(!prev.length&&p.mimic>=3)return 0
  if((g.k===1&&!p.hands)||(g.k===2&&p.body!==2)||[1,2,3].includes(prev[0]?.res))return 0
  if(prev.length>=2&&prev.slice(0,2).every(l=>l.res===0))return 2
  if(!prev.length&&((g.k===0&&p.understand!==1)||p.months<24))return 0
@@ -18,22 +19,7 @@ function interest(g){
 }
 function tile(g,big=false){
  const u=Guide.items[g.id]
- return btn('game:'+g.id,`<img loading="${big?'eager':'lazy'}" src="${photo(g.id,g.id===1?2:0)}" alt=""><span><em>${s.fav.includes(g.id)?'♥ ':''}${groups[g.k]} · ${g.k===3?'до минуты':p.time?'5 мин':'2 мин'}</em><b>${g.title}</b><small>${big?u.goal:g.tools}</small>${big?'<span class="open">Начать игру</span>':''}</span>`,big?'card big':'card')
-}
-function plan(){
- from='today'
- let ks=level(p)>=3?[0]:[...p.goals];if(p.touch&&level(p)<2)ks.push(3)
- const ordered=ks.map(k=>{const set=pool(k);return set.length?set[(s.off[k]||0)%set.length]:null}).filter(Boolean)
- const plays=k=>s.logs.filter(l=>l.date===date()&&db[l.id]?.k===k).length
- ordered.sort((a,b)=>plays(a.k)-plays(b.k))
- const picked=ordered[0]
- const count=s.logs.filter(l=>l.date===date()).length
- show(`<span class="brow">${name()} · ${age(p.months)}</span><h1>${count?'Что ещё поиграем?':'Игра на сегодня'}</h1>
- ${count?'<p>Сегодня уже сыграли · '+count+'. Можно закончить или выбрать ещё одну игру.</p>':''}${warning(p)}
- ${picked?tile(picked,true)+btn('swap:'+picked.k,'Предложить другую игру','link swap'):'<article>Подходящие игры скрыты. Вернуть их можно в профиле.</article>'}
- ${picked?`<details><summary>Почему именно эта игра?</summary><p>${interest(picked)}. ${Guide.items[picked.id].goal}</p><p>${p.understand===1?'Сопровождайте знакомые действия словами.':'Сначала покажите действие и только потом назовите его.'} ${['Можно ответить взглядом, жестом или звуком.','Можно добавить одно слово к реплике ребёнка.','Предложите придумать своё продолжение.'][p.speech]}</p><p>Если в прошлый раз нужна была помощь, начнём с показа. После двух самостоятельных попыток предложим ведущую роль. Вы всегда можете изменить вариант.</p></details>`:''}
- ${ordered.length>1?'<h2>Ещё из вашего плана</h2>'+ordered.slice(1).map(g=>tile(g)+btn('swap:'+g.k,'Заменить','link swap')).join(''):''}
- ${safe}${sourcesPanel()}`,'today')
+ return btn('game:'+g.id,`<img loading="${big?'eager':'lazy'}" src="${photo(g.id,g.id===1?2:0)}" alt=""><span><em>${s.fav.includes(g.id)?'♥ ':''}${groups[g.k]} · ${g.k===3?'до минуты':p.time?'5 мин':'2 мин'}</em><b>${g.title}</b><small>${big?u.goal:g.tools}</small>${big?'<span class="open">Открыть игру</span>':''}</span>`,big?'card big':'card')
 }
 function sourcesPanel(){return '<details class="sourceList"><summary>На чём основаны игры</summary><p>Мы использовали общие рекомендации по общению, совместной игре и движению. Сценарии и уровни составлены для этого сборника и не проходили оценку этих организаций. Возраст — ориентир для подбора игр.</p>'+Guide.sources.map(x=>'<a target="_blank" rel="noopener noreferrer" href="'+x.url+'">'+x.title+'</a>').join('')+'</details>'}
 function catalog(){
