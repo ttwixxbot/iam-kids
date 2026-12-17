@@ -36,7 +36,7 @@ function mountPhoto(root,id,initial,stepsOnly=false){
  if(id===11&&!stepsOnly)return mailLoop(root,initial)
  const lines=stories[id],mail=id===11
  let n=initial,timer,playing=false,origin,tracking,zoom=null,loaded=false
- const captions=mail?['Подготовьте письмо','Спрячьте половину цветка','Отправьте письмо']:['Начните игру','Покажите движение','Продолжите вместе']
+ const captions=mail?['Подготовьте письмо','Вложите открытку наполовину','Отправьте письмо']:['Начните игру','Покажите движение','Продолжите вместе']
  const speech=p?.speech??1
  root.className='lesson story8'
  root.innerHTML=`<div class="strip">${[0,1,2].map(j=>'<button aria-label="Шаг '+(j+1)+'" type="button">Шаг '+(j+1)+'</button>').join('')}</div>
@@ -65,7 +65,7 @@ function mountPhoto(root,id,initial,stepsOnly=false){
  root.dataset.step=n
  images.forEach((img,j)=>{img.classList.toggle('visible',j===n);img.alt=j===n?lines[n]:''})
  root.querySelectorAll('.strip button').forEach((el,j)=>el.setAttribute('aria-current',j===n))
- get('.direction').innerHTML='<h2>'+title()+'</h2><p>'+lines[n]+'</p><div class="speech"><span class="brow">Можно сказать</span>«'+say()+'»</div>'
+ get('.direction').innerHTML='<h2>'+title()+'</h2><p>'+lines[n]+'</p><div class="speech"><span class="brow">'+(mail&&n<2?'Если на картинке мяч':'Можно сказать')+'</span>«'+say()+'»</div>'
  prev.disabled=!n;next.textContent=n===2?($('#observe')?'К наблюдениям':'Повторить'):'Следующий шаг'
  updatePlay();imageStatus()
  if(zoom){
@@ -112,7 +112,7 @@ function difficulty(g){
 function mailLoop(root,initial){
  root.className='lesson'
  root.onclick=e=>e.stopPropagation()
- root.innerHTML=`<img src="post.gif" alt="Открытка с подсолнухом плавно входит в конверт и выходит обратно" style="width:100%;display:block;max-width:560px;margin:auto" width="560"><div class="row" style="padding:12px"><button class="cta" type="button">Остановить</button><button type="button">Фото по шагам</button></div><div class="direction"><h2>Спрячем подсолнух?</h2><p>Держите конверт сбоку. Предложите малышу вставить открытку и медленно продвинуть её, пока цветок не спрячется. Оставьте краешек, чтобы письмо было легко достать.</p><div class="speech"><span class="brow">Можно сказать</span>«Где цветок? Спрятался! Достанем?»</div></div>`
+ root.innerHTML=`<img src="post.gif" alt="Открытка с подсолнухом плавно входит в конверт и выходит обратно" style="width:100%;display:block;max-width:560px;margin:auto" width="560"><div class="row" style="padding:12px"><button class="cta" type="button">Остановить</button><button type="button">Фото по шагам</button></div><div class="direction"><h2>Спрячем картинку?</h2><p>Цветок — только пример. Подойдёт любая картинка, которую малыш легко узнаёт. Назовите её знакомым словом, например «мяч», «кот» или «дом».</p><p>Держите конверт сбоку. Предложите малышу вставить открытку и медленно продвинуть её, пока картинка не спрячется. Оставьте краешек, чтобы письмо было легко достать.</p><div class="speech"><span class="brow">Если на картинке мяч</span>«Вот мяч! Где мяч? Спрятался! Достанем?»</div></div>`
  const img=root.querySelector('img'),[toggle,steps]=root.querySelectorAll('button')
  const still=document.createElement('canvas')
  still.style.cssText=img.style.cssText
