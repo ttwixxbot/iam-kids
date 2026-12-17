@@ -1,0 +1,159 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="icon" href="data:,"><title>ИАМ Kids · Мой план</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#183e39;font:17px/1.45 system-ui,sans-serif}main,header,nav{max-width:680px;margin:auto;padding:16px}main{padding-bottom:130px;outline:none}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:850;font-size:23px;letter-spacing:-1px;padding-bottom:0}header span{color:#bb4726}small,summary{font-size:14px;letter-spacing:0;font-weight:550;color:#48635e}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(29px,6vw,38px);line-height:1.13;letter-spacing:-1px}h2{font-size:21px;line-height:1.25}article,section,details,aside{border-radius:24px;padding:20px;margin:0 0 14px;background:white}section{background:#d9ecdf}aside,blockquote{background:#fff0cd}blockquote{padding:16px;border-radius:16px;margin:12px 0;font-weight:650;font-size:21px}article p:last-child,section p:last-child{margin:0}button,input,textarea,select{font:inherit;color:inherit;padding:13px;border:1px solid #d6dfdb;border-radius:15px;background:white;max-width:100%;width:100%}button,summary{cursor:pointer}button{font-weight:600;margin:4px 0}button:active{transform:scale(.986)}.cta,button.active{background:#12634f;color:white;border-color:#12634f}.cta{padding:16px}.link{background:none;border:none;color:#18634f}.option{text-align:left;display:flex;justify-content:space-between;gap:8px}.option:after{content:'○'}.option.active:after{content:'✓'}label,legend{display:block;font-weight:650;margin:10px 0 6px}fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}legend{padding:0}input,select{margin-top:5px;font-weight:400}.row>*{flex:1;min-width:0}progress{width:100%;accent-color:#147053;height:10px;margin-bottom:16px}nav{background:white;position:fixed;bottom:0;left:0;right:0;display:flex;box-shadow:0 -4px 25px #233c3310;padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}nav button{font-size:14px;border:0;padding:12px 2px}svg{width:120px;float:right;margin:-5px -10px 0 5px}section{display:flow-root}a{color:#14624e}li{margin:10px 0}ol{padding-left:22px}.t0{background:#d8eee4}.t1{background:#ffead6}.t2{background:#e2ebfc}.t3{background:#f1e4f8}.card{padding:18px;text-align:left;border:none;margin-bottom:10px}.card b{display:block;font-size:20px;margin:5px 0}.card small{display:block}main{overflow-wrap:anywhere}#notice{background:#ffe5c7}#notice:empty{display:none}.danger{color:#963526}details{padding:15px}summary{font-size:16px}summary+p{margin-top:12px}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}pre{white-space:pre-wrap;font:inherit} @media(max-width:370px){main{padding:12px 10px 120px}article,section{padding:15px}svg{width:90px}}
+</style>
+<header><div>✿ ИАМ <span>Kids</span></div><small>Домашние игры</small></header><div role="status" id="notice"></div><main tabindex="-1"><article>Загружаем игры… Если план не откроется, <a href="./?refresh=4">перезагрузите страницу</a>. Данные браузера очищать не нужно.</article></main><nav hidden></nav>
+<script src="scenes.js"></script><link rel="stylesheet" href="v5.css"><script src="scriptbook.js"></script><script src="games.js"></script><script>
+const $=q=>document.querySelector(q),M=$('main'),N=$('nav'),key='iamPlan3',groups=['Речь и общение','Мелкая моторика','Крупная моторика','Мягкие прикосновения'],interests=['Транспорт','Животные','Бытовые дела','Звуки и ритм'],db=raw.split('\n').map((r,id)=>{let [k,min,t,title,tools,start,a,b,c,end,easy,mark]=r.split('|');return {id,k:+k,min:+min,t:+t,title,tools,start,lines:[a,b,c],end,easy,mark,walk:[18,19,20].includes(id)}})
+let s={logs:[],fav:[],off:{},hide:[]},p,d,step=0,filter=-1,from='today',current
+try{s=JSON.parse(localStorage.getItem(key))||s}catch{}
+p=s.p
+const level=x=>Math.max(...x.concern)
+s.history??=[]
+if(p){if(!Array.isArray(p.concern))p.concern=[p.concern];if(!s.history.length){s.history.push({date:'Исходная анкета',data:p});save()}}
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('#notice').textContent='Браузер блокирует сохранение. Данные доступны до закрытия страницы.'}}
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),btn=(a,t,c='')=>`<button data-a="${a}" class="${c}">${t}</button>`,name=()=>esc(p.name||'Малыш'),age=m=>Math.floor(m/12)+' г. '+m%12+' мес.',date=()=>new Date().toLocaleDateString('ru-RU')
+
+let page='',returnPage='today',returnY=0,previousForm='profile',selectedStep=0,gameY=0,editY=0,draft='',positions={}
+const topbar=document.querySelector('header'),brand=topbar.firstElementChild.outerHTML
+function show(html,tab=''){
+ page=!tab?'form':html.includes('id="demo"')?'game':html.includes('<textarea')?'note':tab
+ const back=page==='form'?step||p:page!=='today'
+ topbar.innerHTML=back?btn('return','Назад','return')+brand:brand+'<small>Домашние игры</small>'
+
+ M.innerHTML=html;N.style.display=tab?'flex':'none';N.innerHTML=['today','all','diary','profile'].map((a,i)=>btn(a,['Сегодня','Игры','Дневник','Профиль'][i],tab===a?'active':'')).join('')
+ M.focus({preventScroll:true});scrollTo(0,0)
+}
+const art=`<svg viewBox="0 0 140 126" aria-hidden="true"><circle cx="71" cy="73" r="52" fill="#ffce72"/><g fill="#c98253" stroke="#844a32" stroke-width="3"><circle cx="32" cy="31" r="18"/><circle cx="107" cy="31" r="18"/><rect x="18" y="21" width="104" height="90" rx="43"/></g><ellipse cx="70" cy="79" rx="29" ry="22" fill="#ffe2b7"/><g fill="#3c3027"><circle cx="47" cy="60" r="5"/><circle cx="93" cy="60" r="5"/><ellipse cx="70" cy="71" rx="8" ry="6"/></g><path d="M60 83q10 12 20 0" fill="none" stroke="#3c3027" stroke-width="3"/><g fill="#db9466"><circle cx="31" cy="104" r="15"/><circle cx="108" cy="104" r="15"/></g></svg>`
+const fields={
+ speech:['Как ребёнок обычно общается?','Взглядом, жестами или звуками','Отдельными словами','Соединяет слова в фразы'],
+ understand:['Как понимает простую просьбу?','Легче, когда я показываю','Обычно понимает на слух','Пока непонятно'],
+ hands:['Что получается с предметами?','Сложно взять или удержать','Берёт и отпускает','Действует двумя руками'],
+ body:['Как удобнее двигаться?','Сидя с привычной опорой','Ходит, но нужна поддержка','Уверенно ходит самостоятельно'],
+ concern:['Что вас беспокоит?', 'Нет особых опасений','Развитие речи или слух','Движения или работа рук','Раньше умел, теперь перестал','Есть боль или ограничения врача'],
+ time:['Сколько времени есть на игру?','Пара минут','Около пяти минут'],
+ goals:['Чему уделить внимание?',...groups.slice(0,3)],likes:['Что увлекает ребёнка?',...interests],
+ touch:['Добавить игры с прикосновениями?','Нет или пока не уверены','Да, ребёнку приятны касания']}
+const multi=k=>['concern','goals','likes'].includes(k)
+function choices(k){let [q,...list]=fields[k];return '<fieldset><legend>'+q+'</legend>'+(multi(k)?'<small>Можно выбрать несколько</small>':'')+list.map((t,i)=>{let on=multi(k)?d[k].includes(i):d[k]===i;return `<button class="option ${on?'active':''}" aria-pressed="${on}" data-a="pick:${k}:${i}">${t}</button>`}).join('')+'</fieldset>'}
+function begin(){d=p?JSON.parse(JSON.stringify(p)):{name:'',months:0,likes:[],goals:[],concern:[],touch:0};step=0;form()}
+const steps=[[],['speech','understand'],['hands','body'],['concern','touch'],['goals','likes','time']]
+function form(){
+ show(`<small>${p?'Повторная анкета':'Профиль ребёнка'} · Шаг ${step+1} из 5</small><progress max="5" value="${step+1}"></progress>
+ ${!step?`<section>${art}<h1>${p?'Что изменилось?':'Познакомимся?'}</h1><p>${p?'Проверьте возраст и ответы. Предыдущая анкета останется в дневнике.':'Подберём игры по возрасту, движениям и тому, как малыш общается.'}</p></section>
+ <article><h2>Сколько ребёнку лет?</h2><p><small>Игры для детей от 1 года 6 месяцев до 5 лет включительно.</small></p><div class="row"><label>Полных лет<select id="years"><option value="">Выбрать</option>${[1,2,3,4,5].map(x=>'<option '+(Math.floor(d.months/12)===x?'selected':'')+'>'+x+'</option>').join('')}</select></label><label>Месяцев<select id="months">${Array.from({length:12},(_,i)=>'<option '+(d.months%12===i?'selected':'')+'>'+i+'</option>').join('')}</select></label></div>
+ <label>Как называть ребёнка?<input maxlength="24" id="kid" placeholder="Можно пропустить" value="${esc(d.name)}"></label><small>Подойдёт домашнее прозвище. Ответы и дневник сохраняются только в этом браузере после завершения анкеты.</small></article>`:`<h1>${['','Речь и понимание','Руки и движение','Самочувствие','Интересы и цели'][step]}</h1><article>${steps[step].map(choices).join('')}</article>`}
+ <p id="error" role="alert" class="danger"></p>${btn('forward',step===4?'Составить мой план':'Продолжить','cta')}${p?btn(previousForm,'Отменить изменения','link'):''}
+ <small>Анкета помогает выбирать игры. Она не оценивает соответствие нормам развития. Материалы ещё не прошли проверку специалистом.</small>`)
+}
+function forward(){
+ let e=$('#error')
+ if(!step){d.months=12*Number($('#years').value)+Number($('#months').value);d.name=$('#kid').value.trim();if(d.months<18)return e.textContent='Выберите возраст от 1 года 6 месяцев. Для младших детей игры пока не подготовлены.'}
+ if(steps[step].some(k=>multi(k)?!d[k].length:d[k]==null))return e.textContent='Выберите ответ в каждом разделе.'
+ if(step===3&&level(d)>0&&!$('#ack')){e.innerHTML=warning(d)+'<label><input id="ack" type="checkbox"> Я прочитал(а) рекомендацию</label>';e.scrollIntoView();return}
+ if($('#ack')&&!$('#ack').checked)return $('#ack').focus()
+ if(++step<5)return form()
+ s.p=p=d;s.history.push({date:new Date().toLocaleString('ru-RU'),data:p});s.off={};save();today()
+}
+function warning(x){
+ const tips=['','Обсудите развитие речи и проверку слуха с педиатром.','Обсудите трудности с движениями с педиатром.','Если ребёнок потерял навык, свяжитесь с педиатром как можно скорее. Не ждите окончания программы.','При боли прекратите занятие. Согласуйте допустимые движения с врачом.']
+ return level(x)?'<aside>'+x.concern.map(i=>'<p>'+tips[i]+'</p>').join('')+(level(x)>=3?'Двигательные и тактильные занятия отключены.':level(x)===2?'В плане только игры без ходьбы и прикосновений.':'')+'</aside>':''
+}
+const allowed=g=>g.min<=p.months&&(!g.walk||p.body===2&&level(p)<2)&&(g.k!==3||p.touch&&level(p)<2)&&(g.k===0||level(p)<3)
+function pool(k){return db.filter(g=>g.k===k&&allowed(g)&&!s.hide.includes(g.id)).sort((a,b)=>score(b)-score(a))}
+function score(g){let last=s.logs.findIndex(l=>l.id===g.id);return (last<0?100:Math.min(50,last))+(g.k===0&&p.speech===0&&g.min===18?6:0)+(g.k===0&&p.speech===2&&g.min>=30?4:0)+Number(p.likes.includes(g.t))*9+Number(g.walk)*2+Number(g.k===1&&p.hands===2&&g.min>=24)*3+g.min/40}
+const card=g=>btn('game:'+g.id,`${Demo.thumb(g.id)}<small>${groups[g.k]} · ${g.k===3?'до минуты':p.time?'до 5 минут':'1–2 минуты'}</small><b>${g.title}</b><small>${g.tools}</small>`,'card t'+g.k)
+function today(){
+ from='today';let ks=[...p.goals];if(p.touch&&level(p)<2)ks.push(3);if(level(p)>=3)ks=[0]
+ show(`<section>${art}<small>${name()} · ${age(p.months)}</small><h1>План на сегодня</h1><p>Выберите одну игру. Остальные можно оставить на потом.</p></section>${warning(p)}
+ <details><summary>Как подобраны игры</summary><p>${fields.speech[p.speech+1]} — поэтому ${['начинаем с одного звука или слова','даём короткие сочетания слов','предлагаем придумать продолжение'][p.speech]}. ${p.understand!==1?'Сначала показываем действие.':''}</p><p>${p.body!==2||level(p)>=2?'Нет заданий с ходьбой.':'Доступны и игры с ходьбой.'} ${!p.hands?'Для рук сначала показываем облегчённый вариант.':''} В приоритете любимые темы — ${p.likes.map(i=>interests[i].toLowerCase()).join(', ')}.</p><p>После отметки в дневнике впереди будут новые игры.</p></details>
+ ${ks.map(k=>{let set=pool(k);if(!set.length)return '<p>Нет доступных игр по направлению «'+groups[k]+'».</p>';let g=set[(s.off[k]||0)%set.length];return card(g)+(set.length>1?btn('swap:'+k,'Заменить игру','link'):'')}).join('')}
+ <article><h2>Сегодня сыграли · ${s.logs.filter(l=>l.date===date()).length}</h2>${s.logs.filter(l=>l.date===date()).map(l=>db[l.id].title).join(' · ')||'Отметьте, что заинтересовало ребёнка, после игры.'}</article>${safe}`,'today')
+}
+const safe='<details><summary>Как играть безопасно</summary><p>Играйте вместе под постоянным присмотром. Выбирайте целые предметы по возрасту без мелких частей. Не удерживайте ребёнка и не добивайтесь ответа. При дискомфорте сразу остановитесь.</p><p>Программа не заменяет обследование. Если вас беспокоит развитие или утрата навыков, обратитесь к педиатру. Игры не прошли клиническую проверку.</p></details>'
+function all(){from='all';show(`<h1>Библиотека</h1><p>Игры, доступные по вашему профилю</p><select aria-label="Направление" id="filter">${['Избранное','Все направления',...groups].map((t,i)=>'<option value="'+(i-2)+'" '+(filter===i-2?'selected':'')+'>'+t+'</option>').join('')}</select><br><br><div>${db.filter(g=>allowed(g)&&(filter===-1||filter===g.k||filter===-2&&s.fav.includes(g.id))).map(card).join('')||'<article>Нет доступных карточек. Проверьте избранное или настройки профиля.</article>'}</div>${level(p)<2?'<details><summary>Дополнительная библиотека речи</summary><p>Предыдущая подборка из 392 вариантов без фильтров возраста и моторики. У неё отдельный дневник.</p><a href="library.html">Открыть архив игр</a></details>':''}${safe}`,'all');$('#filter').onchange=e=>{filter=+e.target.value;all()}}
+const adapt={7:'Поддержите корзину, чтобы она не укатилась. Пусть груз останется у входа, если так удобнее.',8:'Пусть заяц выглянет из-под полотенца даже после едва заметного движения.',9:'Подвиньте вторую чашку к первой и вместе послушайте, как они соприкасаются.',10:'Вы можете раскрывать свою ладонь в ответ на любое движение пальцев малыша.',11:'Положите открытку на край коробки. Покажите, как она падает внутрь от лёгкого толчка.',12:'Провезите машину сами по разглаженной дорожке, а малыш пусть выбирает направление взглядом.',13:'Закончите перелистывание сами, если лист выскользнул. Рассмотрите новую картинку вместе.',14:'Остановите мяч собственной рукой так, чтобы малышу не пришлось тянуться за ним.',15:'Покажите на своих руках, как сова складывает крылья и засыпает.',16:'В ответ на касание верните подушку на свою сторону и поблагодарите за посылку.',17:'Отразите даже едва заметное движение и улыбнитесь. Не просите повторять.'}
+const nextIdeas=["Попробуйте поменять гаражи местами. Посмотрите, выберет ли малыш тот же цвет.", "Теперь закройте картинку сами, а ребёнок пусть решает, когда её открыть.", "Поставьте чашку перед собой. Кого малыш угостит следующим?", "Ударьте один раз и прислушайтесь, какой ритм предложит малыш.", "Обозначьте остановки двумя подушками. Пусть заяц вернётся домой.", "Теперь оба зверя замолчали. Покажите, кто заговорит первым.", "Позвоните ещё раз и расскажите, где нашёлся тапок.", "Переставьте корзину с другой стороны, оставив её в пределах досягаемости.", "Заяц проснулся. Предложите стянуть одеяло за свободный край.", "Поменяйтесь задачами. Вы вынимаете чашку, малыш ставит её обратно.", "Покажите, как пальцы тихо шагают по столу, а потом отдыхают.", "Доставьте письмо игрушке и вместе достаньте открытку.", "Пусть машина едет обратно. Остановите её у края полотенца.", "Найдите героя на прошлой странице и помашите ему.", "Поставьте сбоку мягкую игрушку. Попробуйте прокатить мяч к ней.", "Предложите сове лететь бесшумно, а затем тихонько ухнуть.", "Положите подушку на другую сторону и передайте её обратно.", "Повторите за малышом два движения в той же последовательности.", "Предложите малышу управлять светофором, пока вы идёте.", "Кот проснулся. Покажите, как теперь можно идти обычным шагом.", "Теперь напевайте по очереди. У кого закончилась песенка, тот отдыхает."]
+function game(id){
+ let g=db[id];current=g;if(!allowed(g))return today()
+ let simple=g.k===1&&!p.hands||g.k===2&&p.body!==2||g.k===2&&level(p)>=2
+ show(`<div class="intro"><small>${groups[g.k]} · ${g.k===3?'до минуты':p.time?'до 5 минут':'1–2 минуты'}</small><h1>${g.title}</h1><p>${g.tools}</p></div>
+ ${g.k===3?'<aside><b>Только если малыш хочет.</b> Когда ребёнок здоров и расслаблен, спросите разрешение. Если ответ неясен, кожа раздражена, есть боль, травма или ограничения врача, пропустите. Не разминайте мышцы и не давите. При напряжении, отстранении или отказе сразу остановитесь.</aside>':''}
+ ${simple?'<aside><b>Сначала попробуйте так</b><p>'+g.easy+' '+adapt[id]+'</p></aside>':''}
+ <div id="demo"></div>
+ <article><h2>Если игра пошла иначе</h2><p>${stories[id][6]}</p></article>
+ <p><small>Играйте рядом со взрослым. При дискомфорте остановитесь. Подойдут жесты и звуки, повторять фразу не обязательно.</small></p>
+ ${simple?'':'<details><summary>Если сложно или нет настроения</summary><p>'+g.easy+'</p></details>'}
+ ${!simple&&id<21?'<details><summary>Если хочется продолжить</summary><p>'+nextIdeas[id]+'</p></details>':''}<article><h2>Что удалось заметить?</h2><p>${g.mark}?</p>${btn('result:0','Да, самостоятельно','cta')}${btn('result:1','С моей помощью')}${btn('result:2','Пока нет')}${btn('result:3','Не понравилось')}</article>
+ ${btn('fav',s.fav.includes(id)?'♥ Убрать из избранного':'♡ В избранное')}${btn('skip','Скрыть из плана','link')}` ,from)
+ Demo.mount($('#demo'),id,simple,stories[id],p.speech,selectedStep)
+}
+const result=['Самостоятельно','С помощью','Пока нет','Не понравилось']
+let outcome
+function record(i){outcome=i;show(`<h1>${current.title}</h1><p>${current.mark} · ${result[i]}</p><label>Что запомнилось?</label><textarea aria-label="Наблюдение" rows="4" maxlength="500" placeholder="Можно пропустить"></textarea>${btn('save','Сохранить в дневник','cta')}${btn('game:'+current.id,'Вернуться','link')}`,from)}
+const entry=l=>l.date+' · '+db[l.id].title+'\n'+db[l.id].mark+' — '+result[l.res]+'\n'+l.note
+const answer=(x,k)=>k==='months'?age(x.months):[x[k]].flat().sort().map(i=>fields[k][i+1]).join(', ')
+function report(){
+ let h=s.history
+ return '<article><h2>Как менялись ответы</h2>'+ (h.length>1?'<label>Сравнить с анкетой<select id="baseline">'+h.slice(0,-1).map((v,i)=>'<option value="'+i+'">'+(i+1)+' · '+v.date+'</option>').join('')+'</select></label><div id="comparison"></div>':'<p>Первая анкета сохранена. Заполните её повторно, когда заметите изменения. Проверьте возраст и каждый ответ.</p>')+btn('edit','Повторить анкету','cta')+'</article>'
+}
+function compare(){
+ const b=$('#baseline');if(!b)return
+ const update=()=>{let x=s.history[b.value].data,changes=['months',...Object.keys(fields)].filter(k=>answer(x,k)!==answer(p,k))
+ $('#comparison').innerHTML='<small>Последняя анкета · '+s.history.at(-1).date+'</small>'+(changes.length?changes.map(k=>'<p><b>'+(k==='months'?'Возраст':fields[k][0])+'</b><br><small>Было · '+answer(x,k)+'</small><br>Сейчас · '+answer(p,k)+'</p>').join(''):'<p>Ответы совпадают.</p>')}
+ b.onchange=update;update()
+}
+function trends(){
+ return groups.map((title,k)=>{
+ let logs=s.logs.filter(l=>db[l.id].k===k)
+ if(!logs.length)return ''
+ return '<details><summary>'+title+' · '+logs.length+'</summary>'+result.map((r,j)=>'<p>'+r+' · '+logs.filter(l=>l.res===j).length+'</p>').join('')+[...new Set(logs.map(l=>l.id))].map(id=>'<b>'+db[id].title+'</b><ol>'+logs.filter(l=>l.id===id).reverse().map(l=>'<li>'+l.date+' · '+result[l.res]+'</li>').join('')+'</ol>').join('')+'</details>'
+ }).join('')
+}
+function diary(){from='diary';show(`<h1>Дневник</h1><section><h2>Дней с играми · ${new Set(s.logs.map(l=>l.date)).size}</h2>${groups.map((k,i)=>'<div>'+k+' · '+s.logs.filter(l=>db[l.id].k===i).length+'</div>').join('')}</section>
+ ${report()}${trends()}${s.logs.length?btn('export','Скачать записи'):'<p>Здесь появятся ваши наблюдения после первой игры.</p>'}
+ ${s.logs.map((l,i)=>'<article><pre>'+esc(entry(l))+'</pre>'+(allowed(db[l.id])?btn('game:'+l.id,'Повторить'):'')+btn('delete:'+i,'Удалить','link')+'</article>').join('')}`,'diary');compare()}
+function profile(){show(`<h1>${name()}</h1><p>${age(p.months)}</p>${btn('edit','Изменить анкету','cta')}${warning(p)}<article>${Object.keys(fields).map(k=>'<small>'+fields[k][0]+'</small><p>'+[p[k]].flat().map(i=>fields[k][i+1]).join(', ')+'</p>').join('')}</article>
+ ${s.hide.length?btn('restore','Вернуть скрытые игры · '+s.hide.length):''}
+ ${safe}<p><small>История анкет и дневник доступны только в этом браузере. Возраст обновляйте вручную. Очистка данных браузера удалит записи. Архив ведётся отдельно.</small></p>${btn('reset','Удалить профиль и дневник','danger')}`,'profile')}
+
+function leave(){
+ if(page==='form'){
+ if(step){step--;form()}else if(p){(previousForm==='diary'?diary:profile)();scrollTo(0,editY)}
+ return
+ }
+ if(page==='note'){draft=$('textarea').value;game(current.id);scrollTo(0,gameY);return}
+ if(page==='game'){
+ ;({all,diary,today})[returnPage]();scrollTo(0,returnY);return
+ }
+ today();scrollTo(0,positions.today||0)
+}
+document.onclick=e=>{
+ let b=e.target.closest('button');if(!b)return
+ let [a,k,j]=b.dataset.a.split(':'),i=+k
+ if(a==='pick'){
+ let n=+j;if(k==='concern'&&n===0)d[k]=[0];else if(k==='concern')d[k]=d[k].includes(n)?d[k].filter(x=>x!==n):[...d[k].filter(Boolean),n].sort();else if(multi(k))d[k]=d[k].includes(n)?d[k].filter(x=>x!==n):[...d[k],n];else d[k]=n
+ b.closest('fieldset').querySelectorAll('button').forEach((el,v)=>{let on=multi(k)?d[k].includes(v):n===v;el.classList.toggle('active',on);el.setAttribute('aria-pressed',on)})
+ $('#error').innerHTML='';return}
+ if(a==='forward')return forward()
+ if(a==='back'){step--;return form()}
+ if(a==='return')return leave()
+ if(a==='edit'){editY=scrollY;previousForm=page;return begin()}
+ if(['all','profile','today','diary'].includes(a))positions[page]=scrollY
+ if(a==='swap'){s.off[k]=(s.off[k]||0)+1;save();let y=scrollY;today();scrollTo(0,y);return}
+ if(a==='game'){
+ if(page==='note')return leave()
+ returnY=scrollY;returnPage=page;selectedStep=0;draft='';return game(i)
+ }
+ if(a==='fav'){let id=current.id;s.fav=s.fav.includes(id)?s.fav.filter(x=>x!==id):[...s.fav,id];save();b.textContent=s.fav.includes(id)?'♥ Убрать из избранного':'♡ В избранное';return}
+ if(a==='skip'){if(!s.hide.includes(current.id))s.hide.push(current.id);save();return today()}
+ if(a==='restore'){s.hide=[];save();return profile()}
+ if(a==='result'){selectedStep=+$('#demo').dataset.step;gameY=scrollY;record(i);$('textarea').value=draft;return}
+ if(a==='save'){s.logs.unshift({id:current.id,date:date(),note:$('textarea').value,res:outcome});s.off={};save();return diary()}
+ if(a==='delete'&&confirm('Удалить запись?')){s.logs.splice(i,1);save();return diary()}
+ if(a==='reset'&&confirm('Удалить анкету, избранное и все записи нового дневника?')){s={logs:[],fav:[],off:{},hide:[],history:[]};p=null;save();return begin()}
+ if(a==='export'){let el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+s.history.map(h=>h.date+'\n'+['months',...Object.keys(fields)].map(k=>(k==='months'?'Возраст':fields[k][0])+' — '+answer(h.data,k)).join('\n')).join('\n\n')+'\n\n'+s.logs.map(entry).join('\n\n')]));el.download='IAM-заметки.txt';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),5000)}
+ ;({today,all,profile,diary})[a]?.()
+}
+if(p&&location.hash==='#games'){try{filter=Number(sessionStorage.getItem('iam-lib-filter')??-1)}catch{}all();try{scrollTo(0,Number(sessionStorage.getItem('iam-lib-y'))||0)}catch{}}else p?today():begin()
+document.addEventListener('click',e=>{if(e.target.closest('a[href="library.html"]')){try{sessionStorage.setItem('iam-lib-y',scrollY);sessionStorage.setItem('iam-lib-filter',filter)}catch{}}})
+</script></html>

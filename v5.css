@@ -1,0 +1,18 @@
+html{scroll-padding-top:80px;scroll-padding-bottom:110px}
+body{margin:0}header{position:sticky;z-index:5;top:0;background:#f7f6eff5;padding:calc(env(safe-area-inset-top) + 6px) 16px 7px;min-height:60px;border-bottom:1px solid #e6e5d9;backdrop-filter:blur(14px)}
+header .return,.return{background:#145b4c;color:white;border:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;width:auto;padding:8px 17px;border-radius:16px;margin:0;font:650 16px system-ui;letter-spacing:0;text-decoration:none}
+.return:before{content:'';width:8px;height:8px;border-left:2px solid;border-bottom:2px solid;transform:rotate(45deg)}
+button,a,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{-webkit-user-select:none;user-select:none}button:focus-visible{outline:3px solid #c96531;outline-offset:2px}nav{z-index:4}
+.intro h1{font-size:clamp(25px,6vw,32px);margin:4px 0 7px}.intro p{font-size:16px;color:#425b51}.intro small{color:#17634f}
+body .film{box-shadow:0 2px 6px #32433409;border:1px solid #e9e9df;border-radius:23px;margin-top:12px}
+.film .view{background:#daeae2;overflow:hidden}.film .view svg{width:100%;height:auto;max-height:none;display:block}
+body .film .controls{padding:10px 13px 0;gap:5px}
+body .film .caption{padding:14px 16px 0;font-weight:450;line-height:1.4}
+.film small{font-weight:650;color:#16634e;display:block;margin-bottom:5px}
+.film .caption p{margin:0 0 12px}.film .talk{background:#fff1cb;padding:12px 14px;border-radius:17px;font-size:21px;font-weight:700;color:#583c20}.film .talk small{color:#80501f}
+.pager{display:flex;gap:10px;padding:13px 16px 16px}.film .pager button{width:100%;font-size:16px}.film button.advance{background:#17634f;color:white}.film button.play[hidden]{display:none}
+@media(max-width:385px){body .film .controls button{padding:9px 5px;font-size:14px;min-width:40px}body .film .controls{padding-inline:7px}body .film .caption{font-size:16px;padding:10px 12px 0}.film .talk{font-size:19px}}
+@media(min-width:650px){body .film .view svg{max-height:300px}body .film .view{background:#f7f6ef}}
+@media(hover:hover) and (pointer:fine){button:hover{border-color:#177460}}
+@media print{.return,.controls,.pager{display:none}}
