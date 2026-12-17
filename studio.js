@@ -32,7 +32,8 @@ function catalog(){
  }
  $('#filter').onchange=$('#find').oninput=draw;draw()
 }
-function mountPhoto(root,id,initial){
+function mountPhoto(root,id,initial,stepsOnly=false){
+ if(id===11&&!stepsOnly)return mailLoop(root,initial)
  const lines=stories[id],mail=id===11
  let n=initial,timer,playing=false,origin,tracking,zoom=null,loaded=false
  const captions=mail?['Подготовьте письмо','Спрячьте половину цветка','Отправьте письмо']:['Начните игру','Покажите движение','Продолжите вместе']
@@ -99,7 +100,7 @@ function mountPhoto(root,id,initial){
  root.querySelectorAll('.strip button').forEach((el,j)=>el.onclick=()=>go(j))
  next.onclick=()=>{if(n===2&&$('#observe')){stop();$('#observe').scrollIntoView({block:'start'});return}go((n+1)%3);if(shot.getBoundingClientRect().top<40)root.scrollIntoView({block:'start'})}
  prev.onclick=()=>go(n-1)
- swipe(shot);draw()
+ swipe(shot);draw();return stop
 }
 function difficulty(g){
  const u=Guide.items[g.id],box=$('#difficulty')
@@ -107,4 +108,31 @@ function difficulty(g){
  box.innerHTML='<h2>Как играть сегодня</h2><div class="options">'+Guide.levels.map((v,i)=>'<button aria-pressed="'+(styleId===i)+'">'+v.title+'</button>').join('')+'</div><p>'+[u.easy,stories[g.id][6],u.hard][styleId]+'</p><small>'+Guide.levels[styleId].desc+'</small>'
  box.querySelectorAll('button').forEach((el,i)=>el.onclick=e=>{e.stopPropagation();styleId=i;draw();box.querySelectorAll('button')[i].focus({preventScroll:true})})
  };draw()
+}
+function mailLoop(root,initial){
+ root.className='lesson'
+ root.onclick=e=>e.stopPropagation()
+ root.innerHTML=`<img src="post.gif" alt="Открытка с подсолнухом плавно входит в конверт и выходит обратно" style="width:100%;display:block;max-width:560px;margin:auto" width="560"><div class="row" style="padding:12px"><button class="cta" type="button">Остановить</button><button type="button">Фото по шагам</button></div><div class="direction"><h2>Спрячем подсолнух?</h2><p>Держите конверт сбоку. Предложите малышу вставить открытку и медленно продвинуть её, пока цветок не спрячется. Оставьте краешек, чтобы письмо было легко достать.</p><div class="speech"><span class="brow">Можно сказать</span>«Где цветок? Спрятался! Достанем?»</div></div>`
+ const img=root.querySelector('img'),[toggle,steps]=root.querySelectorAll('button')
+ const still=document.createElement('canvas')
+ still.style.cssText=img.style.cssText
+ still.setAttribute('role','img');still.setAttribute('aria-label',img.alt)
+ let paused=false
+ const freeze=()=>{
+ if(!img.naturalWidth)return
+ still.width=img.naturalWidth;still.height=img.naturalHeight
+ // Browsers draw only the first GIF frame to canvas. Stop at the start of the demonstration.
+ still.getContext('2d').drawImage(img,0,0)
+ img.replaceWith(still);paused=true;toggle.textContent='Смотреть GIF'
+ }
+ toggle.onclick=()=>{if(!paused)return freeze();still.replaceWith(img);paused=false;toggle.textContent='Остановить'}
+ img.onload=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches&&!paused)freeze()}
+ steps.onclick=()=>{
+ const stop=mountPhoto(root,11,initial,true)
+ const back=document.createElement('button');back.textContent='← Вернуться к GIF';back.type='button'
+ back.onclick=()=>{stop();mailLoop(root,initial)}
+ root.querySelector('.direction').before(back)
+ back.style.gridColumn='1/-1';back.style.gridRow='5'
+ }
+ img.onerror=()=>mountPhoto(root,11,initial,true)
 }
