@@ -84,3 +84,34 @@ button.card b{font-size:19px;letter-spacing:-.45px;line-height:1.17}
 .strip button img{pointer-events:none}
 @media(max-width:370px){.lesson .controls .badge{font-size:12px}.lesson .controls button{font-size:13px;padding:8px}.lesson .controls{padding-inline:6px}}
 @media(min-width:660px){.shot{max-height:420px;max-width:100%;margin:auto}}
+
+.story8 .strip{display:flex;gap:6px;padding:10px 12px;position:relative}
+.story8 .strip button{aspect-ratio:auto;min-height:40px;flex:1;background:#f1f3eb;border:0;color:#315b4b;font-size:15px;padding:6px}
+.story8 .strip button[aria-current=true]{background:#175440;color:white}
+.story8 .controls{justify-content:space-between;padding:10px 14px 0}
+.story8 .controls button{padding-inline:15px;font-size:15px}
+.story8 .direction h2{margin-bottom:6px;font-size:19px}
+.story8 .direction p{font-size:17px}
+.story8 .shot{background:#faf8f2;max-height:47svh;margin:auto;max-width:100%;border-radius:0}
+.story8 .shot img{transition:none}
+.story8 .shot .loadNote{position:absolute;inset:40% 0 auto;text-align:center;color:#536961}
+.storyZoom{width:min(100%,850px);padding:16px;border:0;border-radius:22px;background:#fffdf7;color:#1b4034;max-height:96dvh}
+.storyZoom::backdrop{background:#0b241fea}
+.storyZoom .row{margin:0;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.storyZoom button{border-radius:14px;padding:11px 16px}
+.storyZoom .row .closeZ{flex:none;width:auto}
+.storyZoom img{display:block;width:100%;max-height:54dvh;object-fit:contain;touch-action:pan-y;margin:12px auto;border-radius:12px}
+.storyZoom p{margin:12px 0 8px}
+.storyZoom b{display:block;font:22px Georgia;color:#88431f;margin-bottom:14px}
+@media(min-width:680px){
+.story8.lesson{display:grid;max-width:100%;grid-template-columns:52% 48%;grid-template-rows:auto 1fr auto auto;align-items:center}
+.story8 .strip{grid-column:2;grid-row:1}
+.story8 .shot{grid-column:1;grid-row:1/4;max-height:none;width:100%;align-self:center}
+.story8 .controls{grid-column:1;grid-row:4;padding:8px 10px 12px}
+.story8 .direction{grid-column:2;grid-row:2/4;padding:8px 16px}
+.story8 .row{grid-column:2;grid-row:4;padding:8px 14px 12px}
+.story8 .row button{font-size:14px}
+}
+@media(max-width:375px){.story8 .controls button{font-size:14px;padding-inline:9px}.story8 .strip button{font-size:14px}.story8 .direction{padding-top:12px}}
+
+.story8 .strip button{transition:none}

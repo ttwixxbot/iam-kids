@@ -1,4 +1,4 @@
-const photo=(id,k=0)=>'photos/'+id+'-'+k+'.webp'
+const photo=(id,k=0)=>'photos/'+id+'-'+k+'.webp'+(id===11?'?v=8':'')
 const hero='photos/home.webp'
 let searchText='',styleId=1
 const modeFor=g=>{
@@ -33,41 +33,73 @@ function catalog(){
  $('#filter').onchange=$('#find').oninput=draw;draw()
 }
 function mountPhoto(root,id,initial){
- const lines=stories[id],u=Guide.items[id]
- let n=initial,playing=false,timer,origin=0,stopped=false
- root.className='lesson'
- root.innerHTML=`<div class="shot">${[0,1,2].map(j=>'<img alt="" src="'+photo(id,j)+'">').join('')}</div><div class="controls"><span class="badge"></span><button class="play" type="button"></button><button type="button" class="nextframe" aria-label="Открыть кадр крупно">Увеличить</button></div><div class="strip">${[0,1,2].map(j=>'<button aria-label="Шаг '+(j+1)+'"><img alt="" src="'+photo(id,j)+'"><span>'+(j+1)+'</span></button>').join('')}</div><div class="direction" aria-live="polite"></div><div class="row"><button class="prev">Ранее</button><button class="advance cta">Дальше</button></div>`
- const get=q=>root.querySelector(q),play=get('.play'),next=get('.advance'),prev=get('.prev'),shot=get('.shot')
- const draw=()=>{
- root.dataset.step=n
- shot.querySelectorAll('img').forEach((el,j)=>{el.classList.toggle('visible',j===n);el.alt=j===n?lines[n]:''})
- root.querySelectorAll('.strip button').forEach((el,j)=>el.setAttribute('aria-current',j===n))
- get('.badge').textContent='Шаг '+(n+1)+' из 3'
- get('.direction').innerHTML='<span class="brow">Для взрослого</span><p>'+lines[n]+'</p><div class="speech"><span class="brow">Скажите ребёнку</span>«'+lines[n+3].split('/')[p.speech]+'»</div>'
- prev.disabled=!n;next.textContent=n===2?'К наблюдениям':'Дальше'
- play.textContent=playing?'Ⅱ Пауза':n===2?'↻ Сначала':stopped?'▶ Продолжить':'▶ Смотреть'
+ const lines=stories[id],mail=id===11
+ let n=initial,timer,playing=false,origin,tracking,zoom=null,loaded=false
+ const captions=mail?['Подготовьте письмо','Спрячьте половину цветка','Отправьте письмо']:['Начните игру','Покажите движение','Продолжите вместе']
+ const speech=p?.speech??1
+ root.className='lesson story8'
+ root.innerHTML=`<div class="strip">${[0,1,2].map(j=>'<button aria-label="Шаг '+(j+1)+'" type="button">Шаг '+(j+1)+'</button>').join('')}</div>
+ <div class="shot" role="group" aria-label="Фотографии игры"><div class="loadNote" role="status">Загружаем кадр…</div>${[0,1,2].map(j=>'<img alt="" decoding="async" src="'+photo(id,j)+'">').join('')}</div>
+ <div class="controls"><button type="button" class="play">▶ Смотреть</button><button type="button" class="nextframe">На весь экран</button></div>
+ <div class="direction" aria-live="polite"></div><div class="row"><button class="prev">Ранее</button><button class="advance cta">Дальше</button></div>`
+ const get=q=>root.querySelector(q),play=get('.play'),next=get('.advance'),prev=get('.prev'),shot=get('.shot'),note=get('.loadNote'),images=[...shot.querySelectorAll('img')]
+ const say=()=>lines[n+3].split('/')[speech]
+ const title=()=>mail?captions[n]:['С чего начать','Ваш ход','Что дальше'][n]
+ function updatePlay(){play.textContent=playing?'Ⅱ Пауза':n===2?'↻ Сначала':n===1?'▶ Продолжить':'▶ Автопоказ'}
+ function stop(){clearTimeout(timer);playing=false;updatePlay()}
+ function schedule(){
+ clearTimeout(timer)
+ if(!playing||!loaded)return
+ timer=setTimeout(()=>{if(!root.isConnected||document.hidden||n===2){stop();return}n++;draw()},Math.max(5000,lines[n].length*75))
  }
- const first=shot.querySelector('img')
- const fit=()=>{if(first.naturalWidth)shot.style.aspectRatio=first.naturalWidth+'/'+first.naturalHeight}
- first.onload=fit;fit()
- const stop=()=>{clearTimeout(timer);playing=false;stopped=true}
- const go=k=>{stop();n=k;draw()}
- function run(){if(!root.isConnected)return
- playing=true;draw();timer=setTimeout(()=>{if(!root.isConnected)return;if(n===2||document.hidden){stop();draw();return}n++;run()},Math.max(4200,lines[n].length*67))}
- play.onclick=()=>{if(playing){stop();draw()}else{if(n===2)n=0;run()}}
+ function imageStatus(){
+ const img=images[n]
+ loaded=img.complete&&img.naturalWidth>0
+ note.hidden=loaded
+ if(loaded){shot.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;schedule()}
+ else if(img.complete){stop();note.innerHTML='<button type="button">Загрузить фото ещё раз</button>';note.firstElementChild.onclick=()=>{note.textContent='Загружаем кадр…';img.src=photo(id,n)+(location.protocol==='file:'?'':(id===11?'&':'?')+'retry='+Date.now())}}
+ else note.textContent='Загружаем кадр…'
+ }
+ function draw(){
+ root.dataset.step=n
+ images.forEach((img,j)=>{img.classList.toggle('visible',j===n);img.alt=j===n?lines[n]:''})
+ root.querySelectorAll('.strip button').forEach((el,j)=>el.setAttribute('aria-current',j===n))
+ get('.direction').innerHTML='<h2>'+title()+'</h2><p>'+lines[n]+'</p><div class="speech"><span class="brow">Можно сказать</span>«'+say()+'»</div>'
+ prev.disabled=!n;next.textContent=n===2?($('#observe')?'К наблюдениям':'Повторить'):'Следующий шаг'
+ updatePlay();imageStatus()
+ if(zoom){
+ zoom.querySelector('img').src=photo(id,n);zoom.querySelector('img').alt=lines[n]
+ zoom.querySelector('small').textContent='Шаг '+(n+1)+' из 3'
+ zoom.querySelector('p').textContent=lines[n]
+ zoom.querySelector('b').textContent='«'+say()+'»'
+ zoom.querySelector('.zprev').disabled=!n
+ zoom.querySelector('.znext').textContent=n===2?'Готово':'Дальше'
+ }
+ }
+ images.forEach((img,j)=>{img.onload=img.onerror=()=>{if(j===n&&root.isConnected)imageStatus()}})
+ const go=k=>{stop();n=Math.max(0,Math.min(2,k));draw()}
+ function swipe(el){
+ el.ontouchstart=e=>{tracking=e.touches.length===1;if(tracking)origin=e.touches[0]}
+ el.ontouchend=e=>{if(!tracking)return;let dx=e.changedTouches[0].clientX-origin.clientX,dy=e.changedTouches[0].clientY-origin.clientY;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)go(n+(dx<0?1:-1))}
+ }
+ play.onclick=()=>{if(playing)return stop();if(n===2)n=0;playing=true;draw()}
  get('.nextframe').onclick=()=>{
- stop();draw()
- const dlg=document.createElement('dialog');dlg.style.cssText='max-width:96vw;padding:10px;border:0;border-radius:20px;background:#fffaf0;color:#163d34'
- dlg.innerHTML='<img style="display:block;width:min(85vw,920px);max-height:62dvh;object-fit:contain" src="'+photo(id,n)+'" alt="'+esc(lines[n])+'"><p style="max-width:580px;margin:12px auto">'+lines[n]+'</p><button class="cta">Закрыть</button>'
- dlg.querySelector('button').onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()
+ stop()
+ zoom=document.createElement('dialog');zoom.className='storyZoom'
+ zoom.innerHTML='<div class="row"><small></small><button class="closeZ">Закрыть</button></div><img><p></p><b></b><div class="row"><button class="zprev">Ранее</button><button class="znext cta">Дальше</button></div>'
+ zoom.querySelector('.closeZ').onclick=()=>zoom.close()
+ zoom.querySelector('.zprev').onclick=()=>go(n-1)
+ zoom.querySelector('.znext').onclick=()=>n===2?zoom.close():go(n+1)
+ zoom.onkeydown=e=>{if(e.key==='ArrowRight')go(n+1);if(e.key==='ArrowLeft')go(n-1)}
+ swipe(zoom.querySelector('img'))
+ zoom.onclose=()=>{zoom.remove();zoom=null;get('.nextframe').focus({preventScroll:true})}
+ document.body.append(zoom);draw();zoom.showModal()
  }
  root.onclick=e=>e.stopPropagation()
  root.querySelectorAll('.strip button').forEach((el,j)=>el.onclick=()=>go(j))
- next.onclick=()=>{if(n<2){go(n+1);if(shot.getBoundingClientRect().top<40)root.scrollIntoView({block:'start'})}else{stop();draw();$('#observe').scrollIntoView({block:'start'})}}
- prev.onclick=()=>go(Math.max(0,n-1))
- shot.ontouchstart=e=>origin=e.touches[0].clientX
- shot.ontouchend=e=>{let dx=e.changedTouches[0].clientX-origin;if(Math.abs(dx)>55)go(Math.max(0,Math.min(2,n+(dx<0?1:-1))))}
- draw()
+ next.onclick=()=>{if(n===2&&$('#observe')){stop();$('#observe').scrollIntoView({block:'start'});return}go((n+1)%3);if(shot.getBoundingClientRect().top<40)root.scrollIntoView({block:'start'})}
+ prev.onclick=()=>go(n-1)
+ swipe(shot);draw()
 }
 function difficulty(g){
  const u=Guide.items[g.id],box=$('#difficulty')
