@@ -37,9 +37,9 @@ function catalog(){
  $('#favorites').onclick=()=>{$('#situation').value=0;$('#find').value='';$('#filter').value=filter===-2?-1:-2;draw()}
  draw()
 }
-function mountPhoto(root,id,initial,stepsOnly=false){
+function mountPhoto(root,id,initial,stepsOnly=false,preview=null){
  if(!stepsOnly)return showLoop(root,id,initial)
- const lines=stories[id],mail=id===11
+ const lines=preview?[...preview,...stories[id].slice(3)]:stories[id],mail=id===11
  let n=initial,timer,playing=false,origin,tracking,zoom=null,loaded=false
  const captions=mail?['Подготовьте письмо','Вложите открытку наполовину','Отправьте письмо']:['Начните игру','Покажите движение','Продолжите вместе']
  const speech=p?.speech??1
@@ -50,7 +50,7 @@ function mountPhoto(root,id,initial,stepsOnly=false){
  <div class="direction" aria-live="polite"></div><div class="row"><button class="prev">Ранее</button><button class="advance cta">Дальше</button></div>`
  const get=q=>root.querySelector(q),play=get('.play'),next=get('.advance'),prev=get('.prev'),shot=get('.shot'),note=get('.loadNote'),images=[...shot.querySelectorAll('img')]
  const say=()=>lines[n+3].split('/')[speech]
- const title=()=>mail?captions[n]:['С чего начать','Ваш ход','Что дальше'][n]
+ const title=()=>preview?'Кадр '+(n+1)+' из 3':mail?captions[n]:['С чего начать','Ваш ход','Что дальше'][n]
  function updatePlay(){play.textContent=playing?'Ⅱ Пауза':n===2?'↻ Сначала':n===1?'▶ Продолжить':'▶ Автопоказ'}
  function stop(){clearTimeout(timer);playing=false;updatePlay()}
  function schedule(){
@@ -70,7 +70,7 @@ function mountPhoto(root,id,initial,stepsOnly=false){
  root.dataset.step=n
  images.forEach((img,j)=>{img.classList.toggle('visible',j===n);img.alt=j===n?lines[n]:''})
  root.querySelectorAll('.strip button').forEach((el,j)=>el.setAttribute('aria-current',j===n))
- get('.direction').innerHTML='<h2>'+title()+'</h2><p>'+lines[n]+'</p>'+(n===0&&!mail?'<p>'+activities[id][2]+'</p>':'')+'<div class="speech"><span class="brow">'+(mail&&n<2?'Если на картинке мяч':'Можно сказать')+'</span>«'+say()+'»</div>'
+ get('.direction').innerHTML='<h2>'+title()+'</h2><p>'+lines[n]+'</p>'+(n===0&&!mail&&!preview?'<p>'+activities[id][2]+'</p>':'')+'<div class="speech"><span class="brow">'+(mail&&n<2?'Если на картинке мяч':'Можно сказать')+'</span>«'+say()+'»</div>'
  prev.disabled=!n;next.textContent=n===2?($('#observe')?'К наблюдениям':'Повторить'):'Следующий шаг'
  updatePlay();imageStatus()
  if(zoom){
@@ -147,8 +147,8 @@ const activities = `Куда поедем?|Поставьте рядом две 
 Дорожка до кисти|Покажите движение на себе и спросите разрешения. Только при явном согласии один раз легко проведите ладонью по рукаву ребёнка в сторону кисти. Остановитесь перед кистью и поднимите руку.|Можно провести дорожку по своему рукаву или в воздухе. Скажите «едет», а в конце — «стоп».
 Куда сядет бабочка?|Покажите полёт пальцами. Спросите, можно ли бабочке сесть. Если малыш согласен и сам подставляет руку, едва коснитесь тыльной стороны кисти кончиками пальцев и сразу поднимите их.|Бабочка может сесть на стол или подушку. Придумайте вместе звук взлёта, например «фьють».`.split('\n').map(row=>row.split('|'))
 const loopURL=id=>id===11?'post.gif':'loops/'+id+'.gif'+'?v=16'
-function showLoop(root,id,initial=0,photos=false){
- const [heading,how,tip]=activities[id]
+function showLoop(root,id,initial=0,photos=false,preview=null){
+ const [heading,how,tip]=preview?['Что происходит',preview.join(' '),'']:activities[id]
  const speech=Math.min(2,Math.max(0,p?.speech??1))
  const quote=id===11?['Мяч!','Вот мяч! Где мяч?','Вот мяч! Где мяч? Спрятался! Достанем?'][speech]:stories[id].slice(3,6).map(row=>row.split('/')[speech]).join(' ')
  root.dataset.step=initial||0
@@ -156,6 +156,7 @@ function showLoop(root,id,initial=0,photos=false){
  root.className='lesson animated kind'+(id<7?0:id<14?1:id<21?2:3)
  root.onclick=e=>e.stopPropagation()
  root.innerHTML=`<img alt="${heading} ${how}" style="width:100%;display:block;max-width:560px;margin:auto;height:auto;aspect-ratio:560/432" width="560"><div class="row" style="padding:12px"><button class="cta" type="button" disabled>Загрузка…</button><button type="button">Фото по шагам</button></div><div class="direction"><h2>${heading}</h2><p>${how}</p><div class="speech"><span class="brow">${id===11?'Если на картинке мяч':'Можно сказать'}</span>«${quote}»</div><details class="altPlay"><summary>Как изменить игру</summary><p>${tip}</p></details></div>`
+ if(preview)root.querySelector('.altPlay').remove()
  const img=root.querySelector('img'),[toggle,steps]=root.querySelectorAll('button')
  const still=document.createElement('canvas')
  still.style.cssText=img.style.cssText
@@ -171,14 +172,14 @@ function showLoop(root,id,initial=0,photos=false){
  toggle.onclick=()=>{if(!paused)return freeze();still.replaceWith(img);paused=false;toggle.textContent='Остановить'}
  img.onload=()=>{if(!root.contains(img)||!toggle.disabled)return;toggle.disabled=false;toggle.textContent="Остановить";if(matchMedia('(prefers-reduced-motion: reduce)').matches&&!paused)freeze()}
  steps.onclick=()=>{
- const stop=mountPhoto(root,id,initial,true)
+ const stop=mountPhoto(root,id,initial,true,preview)
  if(document.querySelector('#difficulty'))showVariant(id)
  root.querySelector('.strip button[aria-current=true]')?.focus({preventScroll:true})
  const back=document.createElement('button');back.textContent='← GIF';back.setAttribute('aria-label','Вернуться к GIF');back.type='button';back.className='toGif'
- back.onclick=()=>{stop();showLoop(root,id,+root.dataset.step);if(document.querySelector('#difficulty'))showVariant(id);root.querySelector('button:last-child')?.focus({preventScroll:true});if(root.getBoundingClientRect().top<55)root.scrollIntoView({block:'start'})}
+ back.onclick=()=>{stop();showLoop(root,id,+root.dataset.step,false,preview);if(document.querySelector('#difficulty'))showVariant(id);root.querySelector('button:last-child')?.focus({preventScroll:true});if(root.getBoundingClientRect().top<55)root.scrollIntoView({block:'start'})}
  root.querySelector('.controls').prepend(back)
  if(root.getBoundingClientRect().top<55)root.scrollIntoView({block:'start'})
  }
- img.onerror=()=>{if(root.contains(img))mountPhoto(root,id,initial,true)}
+ img.onerror=()=>{if(root.contains(img)){steps.click();const retry=root.querySelector('.toGif');retry.textContent='↻ GIF';retry.setAttribute('aria-label','Загрузить GIF ещё раз')}}
  if(photos)steps.click();else img.src=loopURL(id)
 }
