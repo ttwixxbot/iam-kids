@@ -23,18 +23,53 @@ function tile(g,big=false){
  return btn('game:'+g.id,`<img loading="${big?'eager':'lazy'}" src="${photo(g.id,g.id===1?2:0)}" alt=""><span class="kind${g.k}"><em>${s.fav.includes(g.id)?'♥ ':''}${groups[g.k]} · ${g.k===3?'до минуты':p.time?'5 мин':'2 мин'}</em><b>${g.title}</b><small>${big?purposes[g.id][1]:purposes[g.id][0]+' · '+g.tools}</small>${big?'<span class="open">Открыть игру</span>':''}</span>`,big?'card big':'card')
 }
 function sourcesPanel(){return '<details class="sourceList"><summary>На чём основаны игры</summary><p>Мы использовали общие рекомендации по общению, совместной игре и движению. Сценарии и уровни составлены для этого сборника и не проходили оценку этих организаций. Возраст — ориентир для подбора игр.</p>'+Guide.sources.map(x=>'<a target="_blank" rel="noopener noreferrer" href="'+x.url+'">'+x.title+'</a>').join('')+'</details>'}
+let personalOnly=false
+function gallery(g){
+ current=g;returnPage='all';returnY=scrollY
+ show('<div class="intro"><small>'+groups[g.k]+' · от '+g.min+' мес.</small><h1>'+g.title+'</h1></div><aside>Только для ознакомления взрослым. Игра вне подбора по анкете. Не предлагайте ребёнку повторять движения.</aside><div id="demo"></div>','all')
+ topbar.innerHTML=btn('return','Назад','return')+'<small>Просмотр для взрослых</small>'
+ showLoop($('#demo'),g.id,0,false,previewCaptions[g.id])
+}
 function catalog(){
  from='all'
- show(`<div class="catalogTop"><h1>Игры</h1><button id="favorites" aria-pressed="${filter===-2}">♡ Избранное · ${s.fav.length}</button></div><div class="filters"><input id="find" type="search" aria-label="Поиск по названию или предмету" placeholder="Поиск по играм" value="${esc(searchText)}"><select id="filter" aria-label="Направление">${['Избранное','Все направления',...groups].map((x,i)=>'<option value="'+(i-2)+'" '+(filter===i-2?'selected':'')+'>'+x+'</option>').join('')}</select>${quickFilter()}</div>${safetyBanner()}<div id="catalog"></div>${level(p)<2?'<details><summary>Ещё 49 тем для разговоров</summary><p>В дополнительной библиотеке можно выбрать одну из восьми ситуаций на тему. Здесь нет фильтров по возрасту и двигательным навыкам. Наблюдения можно посмотреть в общем дневнике.</p><a href="library.html">Открыть текстовые игры</a></details>':''}${safe}${sourcesPanel()}`,'all')
+ const count=db.filter(allowed).length
+ show(`<div class="catalogTop"><h1>Игры</h1><button id="favorites">♡ Избранное · ${s.fav.length}</button></div>
+ <div class="options scope"><button id="complete">Все игры · ${db.length}</button><button id="personal">По анкете · ${count}</button></div>
+ <div class="filters"><input id="find" type="search" aria-label="Поиск по названию или предмету" placeholder="Поиск по играм" value="${esc(searchText)}"><select id="filter" aria-label="Направление"></select>${quickFilter()}</div>
+ <div class="resultLine"><small role="status" id="found"></small><button id="clearFilters">Сбросить фильтры</button></div>
+ <small id="scopeHint"></small><div id="catalog"></div>
+ <details><summary>Ещё 49 тем для разговоров</summary><p>Библиотека для взрослых без подбора по анкете. Учитывайте ограничения ребёнка.</p><a href="library.html">Открыть текстовые игры</a></details>${safe}${sourcesPanel()}`,'all')
  const draw=()=>{
- filter=+$('#filter').value;$('#favorites').setAttribute('aria-pressed',filter===-2);searchText=$('#find').value
- situation=+$('#situation').value
- const poolNow=situationList[situation][1]
- const list=db.filter(g=>allowed(g)&&(!poolNow||poolNow.includes(g.id))&&(filter===-1||filter===g.k||filter===-2&&s.fav.includes(g.id))&&(g.title+' '+g.tools+' '+purposes[g.id].join(' ')+' '+Guide.items[g.id].goal).toLowerCase().includes(searchText.toLowerCase().trim()))
- $('#catalog').innerHTML=list.map(g=>tile(g)).join('')||(filter===-2&&!s.fav.length?'<article>Нажмите ♡ в открытой игре, чтобы добавить её сюда.</article>':'<article>Нет подходящих игр. Попробуйте другое слово или направление.</article>')
+  const base=db.filter(g=>!personalOnly||allowed(g))
+  const fav=filter===-2
+  const options=[-1,...groups.map((_,i)=>i).filter(i=>base.some(g=>g.k===i))]
+  if(!fav&&!options.includes(filter))filter=-1
+  $('#filter').innerHTML=(fav?'<option value="-2">Избранное</option>':'')+options.map(i=>'<option value="'+i+'">'+(groups[i]||'Все направления')+'</option>').join('')
+  $('#filter').value=filter
+  const group=base.filter(g=>filter===-1||filter===g.k||fav&&s.fav.includes(g.id))
+  const situations=situationList.map((_,i)=>i).filter(i=>!i||group.some(g=>situationList[i][1].includes(g.id)))
+  if(!situations.includes(situation))situation=0
+  $('#situation').innerHTML=situations.map(i=>'<option value="'+i+'">'+situationList[i][0]+'</option>').join('')
+  $('#situation').value=situation
+  const ids=situationList[situation][1]
+  const normalize=t=>t.toLowerCase().replaceAll('ё','е').trim()
+  const list=group.filter(g=>(!ids||ids.includes(g.id))&&normalize([g.title,g.tools,...purposes[g.id],Guide.items[g.id].goal].join(' ')).includes(normalize(searchText)))
+  $('#favorites').setAttribute('aria-pressed',fav)
+  $('#complete').setAttribute('aria-pressed',!personalOnly&&!fav)
+  $('#personal').setAttribute('aria-pressed',personalOnly)
+  $('#found').textContent='Показано '+list.length+' из '+base.length
+  $('#clearFilters').hidden=!(filter!==-1||situation||searchText)
+  $('#scopeHint').textContent=level(p)>=3?'По ответам анкеты включён просмотр для взрослых. Не просите ребёнка повторять движения.':personalOnly?'Подбор учитывает возраст и ответы анкеты.':'Игры вне подбора доступны для просмотра взрослым.'
+  $('#catalog').innerHTML=list.map(g=>allowed(g)?tile(g):btn('gallery:'+g.id,'<img loading="lazy" src="'+photo(g.id,0)+'" alt=""><span class="kind'+g.k+'"><em>Только просмотр · от '+g.min+' мес.</em><b>'+g.title+'</b><small>'+purposes[g.id][0]+'</small></span>','card')).join('')||'<article>'+(fav&&!s.fav.length?'Добавьте игру в избранное с помощью ♡.':'По этому запросу игр нет. Измените поиск или сбросьте фильтры.')+'</article>'
  }
- $('#situation').onchange=$('#filter').onchange=$('#find').oninput=draw
- $('#favorites').onclick=()=>{$('#situation').value=0;$('#find').value='';$('#filter').value=filter===-2?-1:-2;draw()}
+ function reset(personal=false,next=-1){personalOnly=personal;filter=next;situation=0;searchText=$('#find').value='';draw()}
+ $('#complete').onclick=()=>reset()
+ $('#personal').onclick=()=>reset(true)
+ $('#clearFilters').onclick=()=>reset(personalOnly)
+ $('#favorites').onclick=()=>reset(false,filter===-2?-1:-2)
+ $('#filter').onchange=e=>{filter=+e.target.value;situation=0;draw()}
+ $('#situation').onchange=e=>{situation=+e.target.value;draw()}
+ $('#find').oninput=e=>{searchText=e.target.value;draw()}
  draw()
 }
 function mountPhoto(root,id,initial,stepsOnly=false,preview=null){
@@ -49,7 +84,7 @@ function mountPhoto(root,id,initial,stepsOnly=false,preview=null){
  <div class="controls"><button type="button" class="play">▶ Смотреть</button><button type="button" class="nextframe">На весь экран</button></div>
  <div class="direction" aria-live="polite"></div><div class="row"><button class="prev">Ранее</button><button class="advance cta">Дальше</button></div>`
  const get=q=>root.querySelector(q),play=get('.play'),next=get('.advance'),prev=get('.prev'),shot=get('.shot'),note=get('.loadNote'),images=[...shot.querySelectorAll('img')]
- const say=()=>lines[n+3].split('/')[speech]
+ const say=()=>preview?preview[n]:lines[n+3].split('/')[speech]
  const title=()=>preview?'Кадр '+(n+1)+' из 3':mail?captions[n]:['С чего начать','Ваш ход','Что дальше'][n]
  function updatePlay(){play.textContent=playing?'Ⅱ Пауза':n===2?'↻ Сначала':n===1?'▶ Продолжить':'▶ Автопоказ'}
  function stop(){clearTimeout(timer);playing=false;updatePlay()}
@@ -71,12 +106,14 @@ function mountPhoto(root,id,initial,stepsOnly=false,preview=null){
  images.forEach((img,j)=>{img.classList.toggle('visible',j===n);img.alt=j===n?lines[n]:''})
  root.querySelectorAll('.strip button').forEach((el,j)=>el.setAttribute('aria-current',j===n))
  get('.direction').innerHTML='<h2>'+title()+'</h2><p>'+lines[n]+'</p>'+(n===0&&!mail&&!preview?'<p>'+activities[id][2]+'</p>':'')+'<div class="speech"><span class="brow">'+(mail&&n<2?'Если на картинке мяч':'Можно сказать')+'</span>«'+say()+'»</div>'
+ if(preview)get('.speech').remove()
  prev.disabled=!n;next.textContent=n===2?($('#observe')?'К наблюдениям':'Повторить'):'Следующий шаг'
  updatePlay();imageStatus()
  if(zoom){
  zoom.querySelector('img').src=photo(id,n);zoom.querySelector('img').alt=lines[n]
  zoom.querySelector('small').textContent='Шаг '+(n+1)+' из 3'
  zoom.querySelector('p').textContent=lines[n]
+ zoom.querySelector('b').hidden=!!preview
  zoom.querySelector('b').textContent='«'+say()+'»'
  zoom.querySelector('.zprev').disabled=!n
  zoom.querySelector('.znext').textContent=n===2?'Готово':'Дальше'
@@ -156,7 +193,7 @@ function showLoop(root,id,initial=0,photos=false,preview=null){
  root.className='lesson animated kind'+(id<7?0:id<14?1:id<21?2:3)
  root.onclick=e=>e.stopPropagation()
  root.innerHTML=`<img alt="${heading} ${how}" style="width:100%;display:block;max-width:560px;margin:auto;height:auto;aspect-ratio:560/432" width="560"><div class="row" style="padding:12px"><button class="cta" type="button" disabled>Загрузка…</button><button type="button">Фото по шагам</button></div><div class="direction"><h2>${heading}</h2><p>${how}</p><div class="speech"><span class="brow">${id===11?'Если на картинке мяч':'Можно сказать'}</span>«${quote}»</div><details class="altPlay"><summary>Как изменить игру</summary><p>${tip}</p></details></div>`
- if(preview)root.querySelector('.altPlay').remove()
+ if(preview){root.querySelector('.altPlay').remove();if(!allowed(db[id]))root.querySelector('.speech').remove()}
  const img=root.querySelector('img'),[toggle,steps]=root.querySelectorAll('button')
  const still=document.createElement('canvas')
  still.style.cssText=img.style.cssText

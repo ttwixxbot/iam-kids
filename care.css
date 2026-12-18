@@ -41,3 +41,12 @@ body .lesson .baseCaption{display:block;text-align:center;padding:5px 12px;color
 @media(max-width:390px){body .filters{grid-template-columns:1fr}}
 .family #order a[download]{display:inline-flex;align-items:center;min-height:48px}
 body.archive button.on{background:#124d40;color:white;opacity:1;transition:none}
+.scope{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.scope button{padding-inline:4px;font-size:16px}
+.scope button[aria-pressed=true]{background:#145e50;color:white}
+.resultLine{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.resultLine button{background:transparent;color:#145e50;border:0;text-decoration:underline;font-size:15px;padding:4px}
+.resultLine button[hidden]{display:none}
+#scopeHint{display:block;margin-bottom:16px}
+body .resultLine button{width:auto;min-height:44px}
+body .scope button{transition:none}
