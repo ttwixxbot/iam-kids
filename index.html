@@ -1,8 +1,8 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="icon" href="data:,"><title>ИАМ Kids · Домашние игры</title><meta name="theme-color" content="#f8f6f0"><meta name="description" content="Пошаговые игры для родителей с детьми от полутора до пяти лет. Личный план, фотографии, подсказки для разговора и дневник."><style>
 *{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#183e39;font:17px/1.45 system-ui,sans-serif}main,header,nav{max-width:680px;margin:auto;padding:16px}main{padding-bottom:130px;outline:none}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:850;font-size:23px;letter-spacing:-1px;padding-bottom:0}header span{color:#bb4726}small,summary{font-size:14px;letter-spacing:0;font-weight:550;color:#48635e}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(29px,6vw,38px);line-height:1.13;letter-spacing:-1px}h2{font-size:21px;line-height:1.25}article,section,details,aside{border-radius:24px;padding:20px;margin:0 0 14px;background:white}section{background:#d9ecdf}aside,blockquote{background:#fff0cd}blockquote{padding:16px;border-radius:16px;margin:12px 0;font-weight:650;font-size:21px}article p:last-child,section p:last-child{margin:0}button,input,textarea,select{font:inherit;color:inherit;padding:13px;border:1px solid #d6dfdb;border-radius:15px;background:white;max-width:100%;width:100%}button,summary{cursor:pointer}button{font-weight:600;margin:4px 0}button:active{transform:scale(.986)}.cta,button.active{background:#12634f;color:white;border-color:#12634f}.cta{padding:16px}.link{background:none;border:none;color:#18634f}.option{text-align:left;display:flex;justify-content:space-between;gap:8px}.option:after{content:'○'}.option.active:after{content:'✓'}label,legend{display:block;font-weight:650;margin:10px 0 6px}fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}legend{padding:0}input,select{margin-top:5px;font-weight:400}.row>*{flex:1;min-width:0}progress{width:100%;accent-color:#147053;height:10px;margin-bottom:16px}nav{background:white;position:fixed;bottom:0;left:0;right:0;display:flex;box-shadow:0 -4px 25px #233c3310;padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}nav button{font-size:14px;border:0;padding:12px 2px}svg{width:120px;float:right;margin:-5px -10px 0 5px}section{display:flow-root}a{color:#14624e}li{margin:10px 0}ol{padding-left:22px}.t0{background:#d8eee4}.t1{background:#ffead6}.t2{background:#e2ebfc}.t3{background:#f1e4f8}.card{padding:18px;text-align:left;border:none;margin-bottom:10px}.card b{display:block;font-size:20px;margin:5px 0}.card small{display:block}main{overflow-wrap:anywhere}#notice{background:#ffe5c7}#notice:empty{display:none}.danger{color:#963526}details{padding:15px}summary{font-size:16px}summary+p{margin-top:12px}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}pre{white-space:pre-wrap;font:inherit} @media(max-width:370px){main{padding:12px 10px 120px}article,section{padding:15px}svg{width:90px}}
 </style>
-<header><div>✿ ИАМ <span>Kids</span></div><small><a href="family.html">Для печати</a></small></header><div role="status" id="notice"></div><main tabindex="-1"><article>Загружаем игры… Если план не откроется, <a href="./?refresh=4">перезагрузите страницу</a>. Данные браузера очищать не нужно.</article></main><nav hidden></nav>
-<link rel="stylesheet" href="v5.css"><link rel="stylesheet" href="studio.css?v=8"><script src="guide.js?v=8"></script><link rel="stylesheet" href="journey.css"><script src="journey.js"></script><script src="studio.js?v=11"></script><script src="progress.js"></script><script src="scriptbook.js?v=10"></script><script src="games.js?v=8"></script><script>
+<body class="course"><header><div class="brand"><i aria-hidden="true"></i>ИАМ <span>Kids</span></div><small><a href="family.html">Для печати</a></small></header><div role="status" id="notice"></div><main tabindex="-1"><article>Загружаем игры… Если план не откроется, <a href="./?refresh=4">перезагрузите страницу</a>. Данные браузера очищать не нужно.</article></main><nav hidden></nav>
+<link rel="stylesheet" href="v5.css"><link rel="stylesheet" href="studio.css?v=8"><script src="guide.js?v=8"></script><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="design.css?v=12"><script src="journey.js?v=12"></script><script src="studio.js?v=12"></script><script src="progress.js"></script><script src="scriptbook.js?v=10"></script><script src="games.js?v=8"></script><script>
 const $=q=>document.querySelector(q),M=$('main'),N=$('nav'),key='iamPlan3',groups=['Речь и общение','Мелкая моторика','Крупная моторика','Мягкие прикосновения'],interests=['Транспорт','Животные','Бытовые дела','Звуки и ритм'],db=raw.split('\n').map((r,id)=>{let [k,min,t,title,tools,start,a,b,c,end,easy,mark]=r.split('|');return {id,k:+k,min:+min,t:+t,title,tools,start,lines:[a,b,c],end,easy,mark,walk:[18,19,20].includes(id)}})
 let s={logs:[],fav:[],off:{},hide:[]},p,d,step=0,filter=-1,from='today',current
 try{s=JSON.parse(localStorage.getItem(key))||s}catch{}
@@ -13,14 +13,25 @@ if(p){if(!Array.isArray(p.concern))p.concern=[p.concern];if(!s.history.length){s
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('#notice').textContent='Браузер блокирует сохранение. Данные доступны до закрытия страницы.'}}
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),btn=(a,t,c='')=>`<button data-a="${a}" class="${c}">${t}</button>`,name=()=>esc(p.name||'Малыш'),age=m=>Math.floor(m/12)+' г. '+m%12+' мес.',date=()=>new Date().toLocaleDateString('ru-RU')
 
-let signalDraft='',page='',returnPage='today',returnY=0,previousForm='profile',selectedStep=0,gameY=0,editY=0,draft='',positions={}
+let wasPhotos=false,signalDraft='',page='',returnPage='today',returnY=0,previousForm='profile',selectedStep=0,gameY=0,editY=0,draft='',positions={}
+const navPaths=[
+ 'M3 10 12 3 21 10V20H15V14H9V20H3Z',
+ 'M4 4H10V10H4Z M14 4H20V10H14Z M4 14H10V20H4Z M14 14H20V20H14Z',
+ 'M5 4H20V21H5Z M9 4V21 M3 9H6 M3 15H6 M12 9H17 M12 13H16',
+ 'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8 M4 21C4 12 20 12 20 21']
+const navIcon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+navPaths[i]+'"/></svg>'
 const topbar=document.querySelector('header'),brand=topbar.firstElementChild.outerHTML
 function show(html,tab=''){
  page=!tab?'form':html.includes('id="demo"')?'game':html.includes('<textarea')?'note':tab
+ document.body.dataset.page=page
+ document.body.classList.toggle('start',page==='form'&&step===0)
  const back=page==='form'?step||p:page!=='today'
  topbar.innerHTML=back?btn('return','Назад','return')+brand:brand+'<small><a href="family.html">Для печати</a></small>'
 
- M.innerHTML=html;N.style.display=tab&&page!=='game'&&page!=='note'?'flex':'none';N.innerHTML=['today','all','diary','profile'].map((a,i)=>btn(a,['Сегодня','Игры','Дневник','Профиль'][i],tab===a?'active':'')).join('')
+ if(page==='form'&&!step&&!p)topbar.innerHTML=brand+'<a class="try" href="play.html?v=12">Игры без анкеты →</a>'
+ if(page==='game')topbar.innerHTML=btn('return','Назад','return')+'<button class="quickFav" data-a="fav" aria-label="В избранное" aria-pressed="'+s.fav.includes(current.id)+'">'+(s.fav.includes(current.id)?'♥':'♡')+'</button>'+btn('observe','Записать итог','cta')
+ M.innerHTML=html;N.hidden=!(tab&&page!=='game'&&page!=='note');N.style.display=tab&&page!=='game'&&page!=='note'?'flex':'none';N.innerHTML=['today','all','diary','profile'].map((a,i)=>btn(a,navIcon(i)+['Сегодня','Игры','Дневник','Профиль'][i],tab===a?'active':'')).join('')
+ N.querySelector('.active')?.setAttribute('aria-current','page')
  M.focus({preventScroll:true});scrollTo(0,0)
 }
 const fields={...extraFields,
@@ -37,25 +48,46 @@ function choices(k){if(freeKeys.includes(k))return fieldInput(k);let [q,...list]
 if(k==='mimic'&&d.voice<2)q='Как малыш отвечает, когда вы показываете движение или звук?'
 if(k==='concern'&&d.loss>0)list[0]='Других опасений нет'
 if(k==='request'&&d.voice>=4)q='Как просит в обычной жизни, когда вы не подсказываете?'
-return '<fieldset><legend>'+q+'</legend>'+(multi(k)?'<small>Можно выбрать несколько</small>':'')+list.map((t,i)=>{let on=multi(k)?d[k].includes(i):d[k]===i;return `<button class="option ${on?'active':''}" aria-pressed="${on}" data-a="pick:${k}:${i}">${t}</button>`}).join('')+'</fieldset>'}
+return '<fieldset class="'+(multi(k)?'multi':'single')+'"><legend>'+q+'</legend>'+(multi(k)?'<small>Можно выбрать несколько</small>':'')+list.map((t,i)=>{let on=multi(k)?d[k].includes(i):d[k]===i;return `<button class="option ${on?'active':''}" aria-pressed="${on}" data-a="pick:${k}:${i}">${t}</button>`}).join('')+'</fieldset>'}
 function begin(){d=p?JSON.parse(JSON.stringify(p)):{name:'',months:0,likes:[],goals:[],concern:[],touch:0};step=0;form()}
 const steps=pathSteps
 function form(){
- show(`<small>${p?'Повторная анкета':'Профиль ребёнка'} · Шаг ${step+1} из 8</small><progress max="8" value="${step+1}"></progress>
- ${!step?`<section class="welcome"><img src="photos/home.webp" alt="Мама и малыш играют с машинкой и картонным гаражом"><div><h1>${p?'Что изменилось?':'Поиграем вместе?'}</h1><p>${p?'Проверьте возраст и ответы. Прошлая анкета сохранится в дневнике.':'Ответьте на вопросы и получите бесплатный план на три дня. Для каждого шага есть фотография и слова для взрослого.'}</p></div></section><article><h2>Сколько ребёнку лет?</h2><p><small>Игры для детей от 1 года 6 месяцев до 5 лет включительно.</small></p><div class="row"><label>Полных лет<select id="years"><option value="">Выбрать</option>${[1,2,3,4,5].map(x=>'<option '+(Math.floor(d.months/12)===x?'selected':'')+'>'+x+'</option>').join('')}</select></label><label>Месяцев<select id="months">${Array.from({length:12},(_,i)=>'<option '+(d.months%12===i?'selected':'')+'>'+i+'</option>').join('')}</select></label></div>
- <label>Как называть ребёнка?<input maxlength="24" id="kid" placeholder="Можно пропустить" value="${esc(d.name)}"></label><small>Подойдёт домашнее прозвище. Ответы и дневник сохраняются только в этом браузере после завершения анкеты.</small></article>`:`<h1>${stages[step]}</h1><article>${steps[step].map(choices).join('')}</article>`}
- <p id="error" role="alert" class="danger"></p>${btn('forward',step===7?'Составить мой план':'Продолжить','cta')}${p?btn(previousForm,'Отменить изменения','link'):''}
- <small>Анкета помогает выбирать игры. Она не оценивает соответствие нормам развития. Материалы ещё не прошли проверку специалистом.</small>`)
+ const progress=`<div class="stepsLine"><span>${p?'Повторная анкета':'Профиль ребёнка'}</span><b>Шаг ${step+1} из 8</b><progress aria-label="Анкета" max="8" value="${step+1}"></progress></div>`
+ show(`${!step?`<section class="welcome"><img src="photos/home.webp" alt="Мама и малыш играют с машинкой у гаража"><div>
+ <h1>${p?'Что изменилось?':'Поиграем вместе?'}</h1><p>${p?'Проверьте возраст и ответы. Прошлая анкета сохранится в дневнике.':'Подберём игры на три дня по интересам и навыкам ребёнка.'}</p></div></section>
+ <div class="ageForm">${progress}<article><h2>Сколько ребёнку лет?</h2><small>От 1 года 6 месяцев до 5 лет включительно</small>
+ <div class="row"><label>Полных лет<select id="years"><option value="">Выбрать</option>${[1,2,3,4,5].map(x=>'<option '+(Math.floor(d.months/12)===x?'selected':'')+'>'+x+'</option>').join('')}</select></label><label>Месяцев<select id="months">${Array.from({length:12},(_,i)=>'<option '+(d.months%12===i?'selected':'')+'>'+i+'</option>').join('')}</select></label></div>
+ <label>Имя ребёнка <small> · По желанию</small><input maxlength="24" id="kid" autocomplete="off" placeholder="Например, Саша" value="${esc(d.name)}"></label>
+ <small>Ответы и дневник сохраняются только в этом браузере.</small></article>`:`${progress}<h1>${stages[step]}</h1><article>${steps[step].map(choices).join('')}</article>`}
+ <p id="error" role="alert" class="danger"></p><div class="continue">${btn('forward',step===7?'Составить мой план':'Продолжить →','cta')}</div>${p?btn(previousForm,'Отменить изменения','link'):''}
+ <small class="disclaimer">Анкета помогает выбрать игры. Она не оценивает развитие ребёнка. Материалы ещё не прошли проверку специалистом.</small>${!step?'</div>':''}`)
+ if(!step){
+  const years=$('#years'),months=$('#months')
+  years.onchange=()=>{
+   const min=years.value==='1'?6:0
+   for(const option of months.options)option.disabled=+option.value<min
+   if(+months.value<min)months.selectedIndex=-1
+   if(!min&&months.selectedIndex<0)months.value=0
+  }
+  years.onchange()
+ }
  adaptSurvey()
 }
 function captureText(){document.querySelectorAll('[data-text]').forEach(x=>d[x.dataset.text]=x.value.trim())}
+function missingChoice(){return steps[step].find(k=>!freeKeys.includes(k)&&(multi(k)?!d[k].length:d[k]==null))}
 function forward(){
  captureText()
  if(step===1&&d.voice!=null)d.speech=Math.floor(d.voice/2)
 
  let e=$('#error')
- if(!step){d.months=12*Number($('#years').value)+Number($('#months').value);d.name=$('#kid').value.trim();if(d.months<18)return e.textContent='Выберите возраст от 1 года 6 месяцев. Для младших детей игры пока не подготовлены.'}
- if(steps[step].some(k=>!freeKeys.includes(k)&&(multi(k)?!d[k].length:d[k]==null)))return e.textContent='Выберите ответ в каждом разделе.'
+ if(!step){d.months=12*Number($('#years').value)+Number($('#months').value);d.name=$('#kid').value.trim();if(d.months<18){$(+$('#years').value===1?'#months':'#years').focus();return e.textContent='Выберите возраст от 1 года 6 месяцев. Для младших детей игры пока не подготовлены.'}}
+ const missing=missingChoice()
+ if(missing){
+  e.textContent='Выберите ответ в каждом разделе.'
+  const input=document.querySelector('[data-a="pick:'+missing+':0"]')
+  if(input){input.closest('fieldset').classList.add('required');input.focus({preventScroll:true});input.closest('fieldset').scrollIntoView({block:'start'})}
+  return
+ }
  if(step===5&&alerts(d)&&!$('#ack')){e.innerHTML=warning(d)+'<label><input id="ack" type="checkbox"> Я прочитал(а) рекомендацию</label>';e.scrollIntoView();return}
  if($('#ack')&&!$('#ack').checked)return $('#ack').focus()
  if(++step<steps.length)return form()
@@ -78,10 +110,10 @@ function game(id){
  <article><span class="brow">Для вашей семьи</span><p>${familyHint(g)}</p>${g.k!==3&&p.priority!=null?'<small>'+actions[p.priority]+'</small>':''}</article>
 
  <details><summary>Чему посвящена игра</summary><p>${u.goal}</p><p><b>В обычной жизни</b></p><p>${u.transfer}</p><a href="${src.url}" target="_blank" rel="noopener noreferrer">${src.title}</a><p><small>Источник описывает общий принцип. Игра составлена для сборника.</small></p></details>
- <article id="observe"><span class="brow">После игры</span><h2>${u.watch}</h2><p>${g.k===3?'Выбор дистанции тоже можно отметить.':'Пример для заметки — «'+g.mark.toLowerCase()+'».'}</p>
+ <article id="observe" tabindex="-1"><span class="brow">После игры</span><h2>${u.watch}</h2><p>${g.k===3?'Выбор дистанции тоже можно отметить.':'Пример для заметки — «'+g.mark.toLowerCase()+'».'}</p>
  ${g.k===3?btn('result:4','Выбрал контакт','cta')+btn('result:5','Выбрал дистанцию')+btn('result:6','Сигнал пока неясен'):btn('result:0','Самостоятельно','cta')+btn('result:1','С моей помощью')+btn('result:2','Пока нет')+btn('result:3','Не захотелось играть')}</article>
  ${btn('fav',s.fav.includes(id)?'♥ Убрать из избранного':'♡ В избранное')}${btn('skip','Скрыть из плана','link')}` ,from)
- mountPhoto($('#demo'),id,selectedStep);difficulty(g)
+ showLoop($('#demo'),id,selectedStep,wasPhotos);difficulty(g)
 }
 const result=['Самостоятельно','С помощью','Пока нет','Не захотелось играть','Выбрал контакт','Выбрал дистанцию','Сигнал пока неясен']
 let outcome,assigned=null
@@ -99,7 +131,7 @@ function compare(){
  b.onchange=update;update()
 }
 function diary(){renderJournal()}
-function profile(){show(`<h1>${name()}</h1><p>${age(p.months)}</p>${btn('edit','Изменить анкету','cta')}${warning(p)}${nextDate()}${familyMap()}<article>${Object.keys(fields).map(k=>'<small>'+fields[k][0]+'</small><p>'+esc(describe(p,k))+'</p>').join('')}</article>
+function profile(){show(`<h1>${name()}</h1><p>${age(p.months)}</p>${btn('edit','Изменить анкету','cta')}${warning(p)}${nextDate()}${familyMap()}<details><summary>Все ответы анкеты</summary><article>${Object.keys(fields).map(k=>'<small>'+fields[k][0]+'</small><p>'+esc(describe(p,k))+'</p>').join('')}</article></details>
  ${s.hide.length?btn('restore','Вернуть скрытые игры · '+s.hide.length):''}
  ${safe}${sourcesPanel()}<p><small>История анкет и дневник доступны только в этом браузере. Возраст обновляйте вручную. Очистка данных браузера удалит записи. Архив ведётся отдельно.</small></p>${btn('reset','Удалить профиль и дневник','danger')}`,'profile')}
 
@@ -119,7 +151,7 @@ document.onclick=e=>{
  let [a,k,j]=b.dataset.a.split(':'),i=+k
  if(a==='pick'){
  let n=+j;if(k==='concern'&&n===0)d[k]=[0];else if(k==='concern')d[k]=d[k].includes(n)?d[k].filter(x=>x!==n):[...d[k].filter(Boolean),n].sort();else if(multi(k))d[k]=d[k].includes(n)?d[k].filter(x=>x!==n):[...d[k],n];else d[k]=n
- b.closest('fieldset').querySelectorAll('button').forEach((el,v)=>{let on=multi(k)?d[k].includes(v):n===v;el.classList.toggle('active',on);el.setAttribute('aria-pressed',on)})
+ b.closest('fieldset').classList.remove('required');b.closest('fieldset').querySelectorAll('button').forEach((el,v)=>{let on=multi(k)?d[k].includes(v):n===v;el.classList.toggle('active',on);el.setAttribute('aria-pressed',on)})
  $('#error').innerHTML='';adaptSurvey();return}
  if(a==='forward')return forward()
  if(a==='back'){step--;return form()}
@@ -134,12 +166,13 @@ document.onclick=e=>{
  if(page==='note')return leave()
  assigned=null
  if(page==='today'&&s.route){let {r,active}=routeInfo();if(r.slots[active]===i)assigned={route:r.id,slot:active}}
- returnY=scrollY;returnPage=page;styleId=modeFor(db[i]);selectedStep=0;draft='';signalDraft='';return game(i)
+ returnY=scrollY;returnPage=page;styleId=modeFor(db[i]);selectedStep=0;wasPhotos=false;draft='';signalDraft='';return game(i)
  }
- if(a==='fav'){let id=current.id;s.fav=s.fav.includes(id)?s.fav.filter(x=>x!==id):[...s.fav,id];save();b.textContent=s.fav.includes(id)?'♥ Убрать из избранного':'♡ В избранное';return}
+ if(a==='observe'){$('#observe').scrollIntoView({block:'center'});$('#observe').focus({preventScroll:true});return}
+ if(a==='fav'){let id=current.id;s.fav=s.fav.includes(id)?s.fav.filter(x=>x!==id):[...s.fav,id];save();const active=s.fav.includes(id);for(const el of document.querySelectorAll('[data-a=fav]')){el.setAttribute('aria-pressed',active);el.textContent=el.matches('.quickFav')?(active?'♥':'♡'):(active?'♥ Убрать из избранного':'♡ В избранное')}return}
  if(a==='skip'){if(!s.hide.includes(current.id))s.hide.push(current.id);save();return today()}
  if(a==='restore'){s.hide=[];save();return profile()}
- if(a==='result'){selectedStep=+$('#demo').dataset.step;gameY=scrollY;record(i);$('textarea').value=draft;$('#signal').value=signalDraft;return}
+ if(a==='result'){wasPhotos=$('#demo').classList.contains('story8');selectedStep=+$('#demo').dataset.step;gameY=scrollY;record(i);$('textarea').value=draft;$('#signal').value=signalDraft;return}
  if(a==='save'){s.showMap=false;routeDay=null;if(assigned&&s.route){for(const k of Object.keys(s.route.slots))if(+k>assigned.slot&&!s.logs.some(l=>l.route===assigned.route&&l.slot===+k))delete s.route.slots[k]}
  s.logs.unshift({...assigned,signal:$('#signal').value.trim(),id:current.id,mode:styleId,date:date(),note:$('textarea').value,res:outcome});s.off={};save();return diary()}
  if(a==='delete'&&confirm('Удалить запись?')){s.logs.splice(i,1);save();return diary()}

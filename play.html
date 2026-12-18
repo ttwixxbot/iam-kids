@@ -9,18 +9,18 @@ button:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center}.row>*{f
 h1,h2,p{margin:0 0 12px}.cta{background:#174f40;color:#fff;text-decoration:none}
 aside,details{padding:15px 18px;margin:12px 0;background:white}summary{cursor:pointer;font-weight:600}summary+p{margin-top:12px}
 main>a{display:block;border-radius:16px;text-align:center;padding:15px}main{padding-bottom:40px}
-</style></head>
-<body><header><a class="return" href="./">К анкете</a><div>ИАМ <span>Kids</span></div></header>
+</style><link rel="stylesheet" href="design.css?v=12"></head>
+<body class="gallery"><header><a class="return" href="./">К плану</a><div class="brand"><i aria-hidden="true"></i>ИАМ <span>Kids</span></div></header>
 <main>
-<label for="pick" class="brow">Выберите игру</label>
-<select id="pick" style="margin:6px 0 10px"></select>
-<div class="row"><button id="prev">← Назад</button><button id="next">Дальше →</button></div>
-<p id="tools" style="margin-top:12px"></p>
+<div class="picker"><label for="pick" class="brow">Выберите игру</label>
+<div class="gameSelect"><span id="pickText" aria-hidden="true"></span><select id="pick" style="margin:6px 0 10px"></select></div>
+<div class="row"><button id="prev" aria-label="Предыдущая игра">‹</button><button id="next" aria-label="Следующая игра">›</button></div>
+</div><p id="tools" style="margin-top:12px"></p>
 <aside id="care" hidden>Только если малыш хочет. При боли, ограничениях врача или сомнениях пропустите игру. Сначала покажите на себе. Если ребёнок отворачивается или напрягается, остановитесь. Повторять за анимацией по кругу не нужно.</aside>
-<div id="demo"></div>
-<a class="cta" href="./?v=11">Подобрать игры по анкете</a>
+<div id="demo"></div><div class="row browse"><button onclick="document.getElementById('prev').click()">← Назад</button><button onclick="document.getElementById('next').click()">Дальше →</button></div>
+<a class="cta" href="./?v=12">Подобрать игры по анкете</a>
 <small class="fine">Примеры для взрослых. Во время игры будьте рядом с ребёнком. Фотографии созданы с помощью ИИ.</small>
-</main><script src="games.js?v=8"></script><script src="scriptbook.js?v=10"></script><script src="studio.js?v=11"></script>
+</main><script src="games.js?v=8"></script><script src="scriptbook.js?v=10"></script><script src="studio.js?v=12"></script>
 <script>
 const p={speech:1},$=q=>document.querySelector(q),games=raw.split('\n').map(l=>l.split('|')),pick=$('#pick')
 games.forEach((g,i)=>pick.add(new Option((i+1)+' · '+g[3],i)))
@@ -28,7 +28,10 @@ function openGame(){
  const i=Math.max(0,Math.min(24,parseInt(location.hash.slice(1),10)-1||0))
  pick.value=i
  const g=games[i]
- $('#prev').disabled=!i;$('#next').disabled=i===24
+ $('#pickText').textContent=g[3]
+ $('.picker label').textContent='Игра '+(i+1)+' из 25 · Выбрать'
+ document.title=g[3]+' · ИАМ Kids'
+ $('#prev').disabled=!i;$('#next').disabled=i===24;$('.browse button:first-child').disabled=!i;$('.browse button:last-child').disabled=i===24
  $('#tools').textContent='От '+g[1]+' мес. · '+g[4]
  $('#care').hidden=i<21
  const demo=document.createElement('div')

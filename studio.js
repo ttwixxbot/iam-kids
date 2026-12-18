@@ -19,18 +19,20 @@ function interest(g){
 }
 function tile(g,big=false){
  const u=Guide.items[g.id]
- return btn('game:'+g.id,`<img loading="${big?'eager':'lazy'}" src="${photo(g.id,g.id===1?2:0)}" alt=""><span><em>${s.fav.includes(g.id)?'♥ ':''}${groups[g.k]} · ${g.k===3?'до минуты':p.time?'5 мин':'2 мин'}</em><b>${g.title}</b><small>${big?u.goal:g.tools}</small>${big?'<span class="open">Открыть игру</span>':''}</span>`,big?'card big':'card')
+ return btn('game:'+g.id,`<img loading="${big?'eager':'lazy'}" src="${photo(g.id,g.id===1?2:0)}" alt=""><span class="kind${g.k}"><em>${s.fav.includes(g.id)?'♥ ':''}${groups[g.k]} · ${g.k===3?'до минуты':p.time?'5 мин':'2 мин'}</em><b>${g.title}</b><small>${big?u.goal:g.tools}</small>${big?'<span class="open">Открыть игру</span>':''}</span>`,big?'card big':'card')
 }
 function sourcesPanel(){return '<details class="sourceList"><summary>На чём основаны игры</summary><p>Мы использовали общие рекомендации по общению, совместной игре и движению. Сценарии и уровни составлены для этого сборника и не проходили оценку этих организаций. Возраст — ориентир для подбора игр.</p>'+Guide.sources.map(x=>'<a target="_blank" rel="noopener noreferrer" href="'+x.url+'">'+x.title+'</a>').join('')+'</details>'}
 function catalog(){
  from='all'
- show(`<h1>Игры</h1><input id="find" type="search" aria-label="Поиск по названию или предмету" placeholder="Например, мяч или книга" value="${esc(searchText)}"><select id="filter" aria-label="Направление">${['Избранное','Все направления',...groups].map((x,i)=>'<option value="'+(i-2)+'" '+(filter===i-2?'selected':'')+'>'+x+'</option>').join('')}</select><div id="catalog"></div>${level(p)<2?'<details><summary>Ещё 49 тем для разговоров</summary><p>В дополнительной библиотеке можно выбрать одну из восьми ситуаций на тему. Здесь нет фильтров по возрасту и двигательным навыкам. Записи хранятся отдельно.</p><a href="library.html">Открыть текстовые игры</a></details>':''}${safe}${sourcesPanel()}`,'all')
+ show(`<div class="catalogTop"><h1>Игры</h1><button id="favorites" aria-pressed="${filter===-2}">♡ Избранное · ${s.fav.length}</button></div><div class="filters"><input id="find" type="search" aria-label="Поиск по названию или предмету" placeholder="Поиск по играм" value="${esc(searchText)}"><select id="filter" aria-label="Направление">${['Избранное','Все направления',...groups].map((x,i)=>'<option value="'+(i-2)+'" '+(filter===i-2?'selected':'')+'>'+x+'</option>').join('')}</select></div><div id="catalog"></div>${level(p)<2?'<details><summary>Ещё 49 тем для разговоров</summary><p>В дополнительной библиотеке можно выбрать одну из восьми ситуаций на тему. Здесь нет фильтров по возрасту и двигательным навыкам. Записи хранятся отдельно.</p><a href="library.html">Открыть текстовые игры</a></details>':''}${safe}${sourcesPanel()}`,'all')
  const draw=()=>{
- filter=+$('#filter').value;searchText=$('#find').value
+ filter=+$('#filter').value;$('#favorites').setAttribute('aria-pressed',filter===-2);searchText=$('#find').value
  const list=db.filter(g=>allowed(g)&&(filter===-1||filter===g.k||filter===-2&&s.fav.includes(g.id))&&(g.title+' '+g.tools+' '+Guide.items[g.id].goal).toLowerCase().includes(searchText.toLowerCase().trim()))
- $('#catalog').innerHTML=list.map(g=>tile(g)).join('')||'<article>Нет подходящих игр. Попробуйте другое слово или направление.</article>'
+ $('#catalog').innerHTML=list.map(g=>tile(g)).join('')||(filter===-2&&!s.fav.length?'<article>Нажмите ♡ в открытой игре, чтобы добавить её сюда.</article>':'<article>Нет подходящих игр. Попробуйте другое слово или направление.</article>')
  }
- $('#filter').onchange=$('#find').oninput=draw;draw()
+ $('#filter').onchange=$('#find').oninput=draw
+ $('#favorites').onclick=()=>{$('#find').value='';$('#filter').value=filter===-2?-1:-2;draw()}
+ draw()
 }
 function mountPhoto(root,id,initial,stepsOnly=false){
  if(!stepsOnly)return showLoop(root,id,initial)
@@ -135,13 +137,13 @@ const activities = `Куда поедем?|Поставьте рядом две 
 Дорожка до кисти|Покажите движение на себе и спросите разрешения. Только при явном согласии один раз легко проведите ладонью по рукаву ребёнка в сторону кисти. Остановитесь перед кистью и поднимите руку.|Можно провести дорожку по своему рукаву или в воздухе. Скажите «едет», а в конце — «стоп».
 Куда сядет бабочка?|Покажите полёт пальцами. Спросите, можно ли бабочке сесть. Если малыш согласен и сам подставляет руку, едва коснитесь тыльной стороны кисти кончиками пальцев и сразу поднимите их.|Бабочка может сесть на стол или подушку. Придумайте вместе звук взлёта, например «фьють».`.split('\n').map(row=>row.split('|'))
 const loopURL=id=>id===11?'post.gif':'loops/'+id+'.gif'
-function showLoop(root,id,initial=0){
+function showLoop(root,id,initial=0,photos=false){
  const [heading,how,tip]=activities[id]
  const speech=Math.min(2,Math.max(0,p?.speech??1))
  const quote=id===11?['Мяч!','Вот мяч! Где мяч?','Вот мяч! Где мяч? Спрятался! Достанем?'][speech]:stories[id].slice(3,6).map(row=>row.split('/')[speech]).join(' ')
  root.dataset.step=initial||0
 
- root.className='lesson'
+ root.className='lesson animated kind'+(id<7?0:id<14?1:id<21?2:3)
  root.onclick=e=>e.stopPropagation()
  root.innerHTML=`<img alt="${heading} ${how}" style="width:100%;display:block;max-width:560px;margin:auto;height:auto;aspect-ratio:560/432" width="560"><div class="row" style="padding:12px"><button class="cta" type="button" disabled>Загрузка…</button><button type="button">Фото по шагам</button></div><div class="direction"><h2>${heading}</h2><p>${how}</p><div class="speech"><span class="brow">${id===11?'Если на картинке мяч':'Можно сказать'}</span>«${quote}»</div><p style="margin:15px 0 0">${tip}</p></div>`
  const img=root.querySelector('img'),[toggle,steps]=root.querySelectorAll('button')
@@ -160,11 +162,12 @@ function showLoop(root,id,initial=0){
  img.onload=()=>{if(!root.contains(img)||!toggle.disabled)return;toggle.disabled=false;toggle.textContent="Остановить";if(matchMedia('(prefers-reduced-motion: reduce)').matches&&!paused)freeze()}
  steps.onclick=()=>{
  const stop=mountPhoto(root,id,initial,true)
+ root.querySelector('.strip button[aria-current=true]')?.focus({preventScroll:true})
  const back=document.createElement('button');back.textContent='← Вернуться к GIF';back.type='button'
- back.onclick=()=>{stop();showLoop(root,id,+root.dataset.step)}
+ back.onclick=()=>{stop();showLoop(root,id,+root.dataset.step);root.querySelector('button:last-child')?.focus({preventScroll:true})}
  root.append(back)
  back.style.gridColumn='1/-1';back.style.gridRow='5'
  }
  img.onerror=()=>{if(root.contains(img))mountPhoto(root,id,initial,true)}
- img.src=loopURL(id)
+ if(photos)steps.click();else img.src=loopURL(id)
 }

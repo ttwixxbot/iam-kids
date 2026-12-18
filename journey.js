@@ -134,14 +134,14 @@ function routePlan(){
   save()
  show(`<span class="brow">${name()} · ${age(p.months)}</span><h1>${r.weeks?'Неделя '+(week+1)+' из '+r.weeks:'Первые три дня'}</h1>
  ${reviewNotice()}${alerts(p)}
- ${s.showMap?familyMap():''}
+
  ${r.weeks?`<select aria-label="Неделя плана" id="selectWeek">${Array.from({length:r.weeks},(_,j)=>'<option value="'+j+'" '+(week===j?'selected':'')+'>Неделя '+(j+1)+' · '+weekThemes[j][0]+'</option>').join('')}</select><p class="fine">${theme[1]}</p>`:''}
  <div id="journeyBar"><small>Игровых дней с записью · ${done.size} из ${days}</small><progress aria-label="Дни с записями" max="${days}" value="${done.size}"></progress></div>
  <div class="options schedule">${[0,1,2].map(j=>`<button data-a="slot:${week*3+j}" aria-pressed="${n===j}">${done.has(week*3+j)?'✓ ':''}День ${j+1}</button>`).join('')}</div>
  ${g?tile(g,true)+(!done.has(active)&&routeOptions(active).length>1?btn('another','Другая игра','link swap'):''):'<article>Нет доступной игры для этого дня. Проверьте ограничения и скрытые игры в профиле.</article>'}
  ${last?'<article><small>Запись за '+esc(last.date)+'</small><h2>'+esc(db[last.id].title)+'</h2><p>'+result[last.res]+'</p>'+(next<days?btn('slot:'+next,'Следующий игровой день','cta'):'')+'</article>':''}
  ${g?`<article><span class="brow">${focusTitle}</span><p>${tip}</p><small>${g.k===3?'Вы можете пропустить этот день.':interest(g)} · ${Guide.levels[modeFor(g)].title}</small></article>`:''}
- ${!s.showMap?'<details><summary>Карта семьи</summary>'+familyMap()+'</details>':''}
+ <details><summary>Карта семьи</summary>${familyMap()}</details>
  ${next===days?'<article><h2>Маршрут пройден</h2><p>Посмотрите записи и выберите, что хочется повторить.</p>'+btn('diary','К наблюдениям','cta')+'</article>':''}
  <details ${next===days?'open':''}><summary>${r.weeks?'Изменить длительность':'Продолжить после трёх дней'}</summary>
  <p>Три игровых дня в неделю в удобном темпе. План чередует знакомые игры и разные способы участия. Можно менять дни и повторять занятия. Все варианты бесплатны.</p>
@@ -152,6 +152,7 @@ function routePlan(){
 }
 
 function adaptSurvey(){
+ $('.continue').classList.toggle('ready',step>0&&!missingChoice())
  if(step===1){
  const box=$('[data-text="example"]')
  if(box)box.placeholder=d.voice>=4?'Например, «папа едет», «дай ещё сок».':d.voice>=2?'Какие слова использует сам? Например, «дай», «кот».':'Что означает жест или звук? Например, «би» — машина.'
@@ -191,5 +192,5 @@ function intentFor(g,slot){
 function dayTask(g){
  if(!assigned||assigned.route!==s.route?.id)return ''
  const [title,tip]=intentFor(g,assigned.slot)
- return '<aside class="dayTask"><b>'+title+'</b><p>'+tip+'</p><small>Ниже — базовый пример по шагам.</small></aside>'
+ return '<aside class="dayTask"><b>'+title+'</b><p>'+tip+'</p></aside>'
 }
