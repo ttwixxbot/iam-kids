@@ -74,7 +74,7 @@ function renderJournal() {
       window.Guide?.items?.[g.id]?.goal||g.tools;
     return `<article class="next"><small>${retry?'Вернуться к игре':'Идея для следующей игры'} · ${groups[g.k]}</small><h2>${g.title}</h2><p>${why}</p>${btn('game:'+g.id,'Открыть игру','cta')}</article>`;
   }
-  const observation=l=>`<div class="event"><small>${esc(l.date)}${l.mode==null?'':' · '+Guide.levels[l.mode].title}</small><b>${result[l.res]}</b>${l.signal?'<p>Слово или жест · '+esc(l.signal)+'</p>':''}${l.note?'<p>'+esc(l.note)+'</p>':''}</div>`;
+  const observation=l=>`<div class="event"><small>${esc(l.date)}${l.mode==null?'':' · '+Guide.levels[l.mode].title}</small><b>${esc(observationText(l))}</b>${l.answer&&l.res<4?'<small>'+result[l.res]+'</small>':''}${l.signal?'<p>Слова, звуки или жесты · '+esc(l.signal)+'</p>':''}${l.note?'<p>'+esc(l.note)+'</p>':''}</div>`;
   function overview(){
     const list=relevant(),now=dates(0),prev=dates(view.days),recent=sample(list,now),active=new Set(recent.map(x=>x.date));
     const calendar=now.map((key,j)=>`<span aria-label="${key}, записей ${recent.filter(l=>l.date===key).length}" class="${active.has(key)?'played':''}">${day(view.days-1-j).getDate()}</span>`).join('');
@@ -87,7 +87,7 @@ function renderJournal() {
     if(seen.size)output+='<h2>По навыкам</h2><p>Откройте игру, чтобы сравнить наблюдения за оба периода.</p>';
     for(const id of seen){
       const g=db[id],log=list.filter(l=>l.id===id),both=log.filter(l=>now.includes(l.date)||prev.includes(l.date));
-      output+=`<details data-skill="${id}" ${view.expanded.has(id)?'open':''}><summary>${g.mark} · ${both.length}</summary><small>${groups[g.k]}</small><h3>${g.title}</h3>${blocks(log,prev,now)}${both.slice(0,3).map(observation).join('')}${both.length>3?button('history',id,'Вся история игры'):''}${allowed(g)?btn('game:'+id,'Повторить игру'):''}</details>`;
+      output+=`<details data-skill="${id}" ${view.expanded.has(id)?'open':''}><summary>${g.title} · ${both.length}</summary><small>${groups[g.k]}</small><h3>${moments[id].question}</h3>${blocks(log,prev,now)}${both.slice(0,3).map(observation).join('')}${both.length>3?button('history',id,'Вся история игры'):''}${allowed(g)?btn('game:'+id,'Повторить игру'):''}</details>`;
     }
     return output;
   }
@@ -95,7 +95,7 @@ function renderJournal() {
     const list=relevant().filter(l=>view.only==null||l.id===view.only);
     return chooser()+'<p class="tip">За всё время · '+list.length+'</p>'+(view.only!=null?button('clear',0,'Показать все игры'):'')+list.slice(0,view.limit).map(l=>{
       const g=db[l.id];
-      return `<article><small>${groups[g.k]}</small><h3>${g.title}</h3><p>${g.mark}</p>${observation(l)}<div class="actions">${allowed(g)?btn('game:'+g.id,'Повторить'):''}${button('editnote',l.index,'Изменить')}${btn('delete:'+l.index,'Удалить','remove')}</div></article>`
+      return `<article><small>${groups[g.k]}</small><h3>${g.title}</h3><p>${l.answer?moments[l.id].question:Guide.items[g.id].watch}</p>${observation(l)}<div class="actions">${allowed(g)?btn('game:'+g.id,'Повторить'):''}${button('editnote',l.index,'Изменить')}${btn('delete:'+l.index,'Удалить','remove')}</div></article>`
     }).join('')+(list.length>view.limit?button('more',0,'Показать ещё'):'')+(!list.length?'<article>Пока нет записей по этому выбору.</article>':'');
   }
   const saved=page==='note';
@@ -119,12 +119,13 @@ function renderJournal() {
     const action=b.dataset.j,n=+b.value;
     if(action==='editnote'){
       const l=s.logs[n],item=b.closest('article');
-      item.innerHTML='<h3>'+db[l.id].title+'</h3><label>Что получилось?<select>'+result.map((t,i)=>(db[l.id].k===3&&i>=4||db[l.id].k!==3&&i<4||l.res===i)?'<option value="'+i+'" '+(l.res===i?'selected':'')+'>'+t+'</option>':'').join('')+'</select></label><label>Слово или жест<input maxlength="60" class="signal" value="'+esc(l.signal||'')+'"></label><label>Заметка<textarea maxlength="500" rows="4"></textarea></label>'+button('keep',n,'Сохранить изменения')+button('cancel',n,'Отмена');
+      item.innerHTML='<h3>'+db[l.id].title+'</h3>'+editObservation(l)+button('keep',n,'Сохранить изменения')+button('cancel',n,'Отмена');
+      item.querySelector('.signal').value=l.signal||''
       const area=item.querySelector('textarea');area.value=l.note||'';area.focus();return
     }
     if(action==='keep'){
       const item=b.closest('article');
-      Object.assign(s.logs[n],{signal:item.querySelector('.signal').value.trim(),note:item.querySelector('textarea').value,res:+item.querySelector('select').value});save();
+      Object.assign(s.logs[n],{signal:item.querySelector('.signal').value.trim(),note:item.querySelector('textarea').value,...changedObservation(s.logs[n],item)});save();
     }
     if(action==='tab'||action==='days'){view[action]=n;if(action==='tab')view.only=null}
     if(action==='more')view.limit+=10;

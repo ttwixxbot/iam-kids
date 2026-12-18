@@ -9,7 +9,7 @@ button:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center}.row>*{f
 h1,h2,p{margin:0 0 12px}.cta{background:#174f40;color:#fff;text-decoration:none}
 aside,details{padding:15px 18px;margin:12px 0;background:white}summary{cursor:pointer;font-weight:600}summary+p{margin-top:12px}
 main>a{display:block;border-radius:16px;text-align:center;padding:15px}main{padding-bottom:40px}
-</style><link rel="stylesheet" href="design.css?v=12"></head>
+</style><link rel="stylesheet" href="design.css?v=13"></head>
 <body class="gallery"><header><a class="return" href="./">К плану</a><div class="brand"><i aria-hidden="true"></i>ИАМ <span>Kids</span></div></header>
 <main>
 <div class="picker"><label for="pick" class="brow">Выберите игру</label>
@@ -18,9 +18,9 @@ main>a{display:block;border-radius:16px;text-align:center;padding:15px}main{padd
 </div><p id="tools" style="margin-top:12px"></p>
 <aside id="care" hidden>Только если малыш хочет. При боли, ограничениях врача или сомнениях пропустите игру. Сначала покажите на себе. Если ребёнок отворачивается или напрягается, остановитесь. Повторять за анимацией по кругу не нужно.</aside>
 <div id="demo"></div><div class="row browse"><button onclick="document.getElementById('prev').click()">← Назад</button><button onclick="document.getElementById('next').click()">Дальше →</button></div>
-<a class="cta" href="./?v=12">Подобрать игры по анкете</a>
-<small class="fine">Примеры для взрослых. Во время игры будьте рядом с ребёнком. Фотографии созданы с помощью ИИ.</small>
-</main><script src="games.js?v=8"></script><script src="scriptbook.js?v=10"></script><script src="studio.js?v=12"></script>
+<a class="cta" href="./?v=13">Подобрать игры по анкете</a>
+<small class="fine">Примеры для взрослых. Во время игры будьте рядом с ребёнком.</small>
+</main><script src="games.js?v=8"></script><script src="scriptbook.js?v=10"></script><script src="studio.js?v=13"></script>
 <script>
 const p={speech:1},$=q=>document.querySelector(q),games=raw.split('\n').map(l=>l.split('|')),pick=$('#pick')
 games.forEach((g,i)=>pick.add(new Option((i+1)+' · '+g[3],i)))

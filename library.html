@@ -4,7 +4,7 @@
 @media(max-width:680px){header,main,footer{padding:12px 15px}header{justify-content:center}nav{width:100%;gap:2px}nav button{font-size:15px;padding:11px 8px}section,article{padding:18px}section div{width:100%}section{padding-bottom:95px}svg{width:190px}section button{position:absolute;top:calc(100% + 10px);left:0;font-size:14px;padding:10px}section p{font-size:15px}.grid{grid-template-columns:1fr}body{font-size:16px}blockquote{font-size:20px}button{padding:11px 12px}}
 @media print{header,button,footer,svg,details,select,#record{display:none}section div{width:100%}section{padding:10px}article{break-inside:avoid}}
 section div{width:100%}section{padding-bottom:18px}section button{position:static}</style>
-<link rel="stylesheet" href="v5.css"><style>header{display:flex;justify-content:space-between}header nav{position:static}header .return:hover{background:#145b4c}.film .controls{display:flex}header strong{font-size:21px}header nav button{min-height:44px}</style><link rel="stylesheet" href="design.css?v=12"><body class="archive"><header><button class="return" data-a="archiveback">Назад</button><div class="brand"><i aria-hidden="true"></i>ИАМ <span>Kids</span></div><nav><button data-a="home">Игра</button><button data-a="list">Все игры</button><button data-a="log">Дневник</button></nav></header>
+<link rel="stylesheet" href="v5.css"><style>header{display:flex;justify-content:space-between}header nav{position:static}header .return:hover{background:#145b4c}.film .controls{display:flex}header strong{font-size:21px}header nav button{min-height:44px}</style><link rel="stylesheet" href="design.css?v=13"><body class="archive"><header><button class="return" data-a="archiveback">Назад</button><div class="brand"><i aria-hidden="true"></i>ИАМ <span>Kids</span></div><nav><button data-a="home">Игра</button><button data-a="list">Все игры</button><button data-a="log">Дневник</button></nav></header>
 <main tabindex="-1"></main><footer><p id="warn" role="status"></p><details><summary>Как играть и когда остановиться</summary>
 <p>Прочитайте одну карточку и отложите телефон. Меняйте имена и роли под свою семью. Повторяйте любимое хоть каждый день. Для ориентира можно брать по две темы в неделю.</p>
 <p>Играйте рядом со взрослым, с крупными целыми игрушками по возрасту, без мелких деталей. Не просите говорить с едой во рту. Воду, еду и помощь давайте сразу. Если ребёнок отворачивается или расстраивается, закончите игру.</p></details>
@@ -48,6 +48,55 @@ function list(){
  q.value=query;q.oninput=sel.onchange=draw;draw()
 }
 const entry=l=>l.date+' · '+games[l.i][0]+' · вариант '+(l.v+1)+'\n'+l.kind+' '+l.note
+const librarySignals=`Покатил машинку|«Би-би» или жест к гаражу
+Покатил мяч в ответ|«Лови» или протянутые руки
+Узнал зверя в книге|«Гав» или «мяу»
+Заглянул в коробку|«Что там?» или жест к крышке
+Принёс вещь для прогулки|«Гулять» или показал на дверь
+Предложил мишке угощение|«На» или протянул чашку
+Среагировал на падение башни|«Бах» или хлопок
+Выбрал любимую игру|«Ещё» или принёс игрушку
+Остановил машинку|«Стой» или ладонь перед машинкой
+Разбудил кошку|«Мяу» или погладил кошку
+Показал бег собаки|«Бежит» или быстрые движения рукой
+Угостил мишку|«Ам» или поднёс ложку
+Показал, кто пьёт|«Пить» или жест к чашке
+Повторил движение рук|«Мыло» или потёр ладошки
+Перенёс игрушку на место|«Сюда» или указал на полку
+Придумал движение|«Прыг» или взмах руками
+Передал игрушку|«Дай мяч» или протянул руку
+Попросил продолжить|«Ещё» или вернул книгу
+Сравнил движения игрушек|«Едет» или «катится»
+Показал действие зверя|«Киса спит» или закрыл глаза
+Повторил действие взрослого|«Папа читает» или открыл книгу
+Поместил машинку в гараж|«Дома» или указал на въезд
+Выбрал один из мячей|«Большой» или развёл руки
+Соединил два слова или жеста|«Дай ещё» или жест к игрушке
+Попросил открыть|«Помоги» или протянул коробку
+Показал, во что хочет играть|«Это» или потянулся к игрушке
+Нашёл мишку|«Вот» или показал на укрытие
+Показал, продолжать ли игру|«Всё» или покачал головой
+Позвал близкого|«Иди» или поманил рукой
+Выбрал покупку|«Хочу мяч» или взял игрушку
+Задержался на картинке|«Кот» или показал на ушки
+Начал общение|«Смотри» или привлёк взгляд
+Показал, что чинить|«Колесо» или покрутил его
+Покормил животное|«Ам» или протянул угощение
+Приготовил еду для мишки|«Суп» или помешал ложкой
+Позаботился о мишке|«Бо-бо» или погладил лапу
+Посадил пассажира|«Поехали» или помахал рукой
+Загрузил грузовик|«Вези» или показал на кузов
+Собрал мишку на прогулку|«Шапка» или указал на голову
+Придумал продолжение истории|«Потом домой» или добавил героя
+Заметил транспорт|«Би-би» или проводил машину взглядом
+Показал животное на прогулке|«Ав» или показал на собаку
+Узнал человека на снимке|«Мама» или коснулся фотографии
+Включился в домашнее дело|«Сам» или взял полотенце
+Нашёл нужный товар|«Хлеб» или указал на полку
+Повторил действие героя|«Спит» или приложил ладони к щеке
+Предложил свой ход|«Я» или передал вам игрушку
+Узнал знакомую игру|«Опять» или начал первым
+Повторил звук или движение|«Тик-так» или покачал головой`.split('\n').map(x=>x.split('|'))
 function log(){
  show('log',`<h1>Дневник</h1><p>Записей за всё время — ${s.logs.length}. Разных тем — ${new Set(s.logs.map(l=>l.i)).size}.</p>
  ${s.logs.length?btn('export','Скачать дневник','primary')+'<br><br>'+s.logs.map((l,j)=>`<article><pre>${esc(entry(l))}</pre><div class="row">${btn('repeat'+j,'Повторить игру')}${btn('del'+j,'Удалить')}</div></article>`).join(''):'<article>После игры нажмите «Поиграли», чтобы сохранить наблюдение.</article>'+btn('home','К игре','primary')}`)
@@ -72,7 +121,8 @@ document.addEventListener('click',e=>{
  if(a.startsWith('repeat')){const l=s.logs[+a.slice(6)];go(l.i,l.v)}
  if(a.startsWith('del')&&confirm('Удалить эту запись?')){s.logs.splice(+a.slice(3),1);save();log()}
  if(a==='done'){
- const r=document.querySelector('#record');if(r.hidden){r.hidden=false;r.innerHTML=`<article><h2>Что заметили?</h2><select aria-label="Наблюдение"><option>Поиграли</option><option>Взгляд или жест</option><option>Звук</option><option>Слово</option><option>Фраза</option><option>Не захотелось играть</option></select><textarea maxlength="500" aria-label="Заметка" placeholder="Необязательно. Например, сам сказал «би-би»"></textarea>${btn('save','Записать в дневник','primary')}</article>`}r.scrollIntoView()}
+ const r=document.querySelector('#record');if(r.hidden){r.hidden=false;const [action,hint]=librarySignals[s.i],phrase=games[s.i][2][s.v][1]
+ r.innerHTML=`<article><h2>Как малыш ответил на «${esc(phrase)}»?</h2><select aria-label="Наблюдение"><option>Поиграли</option><option>${action}</option><option>Ответил взглядом или жестом</option><option>Ответил звуком</option><option>Сказал слово</option><option>Ответил фразой</option><option>Не захотелось играть</option></select><label>Что ребёнок сказал или показал?<textarea maxlength="500" aria-label="Заметка" placeholder="${hint}"></textarea></label>${btn('save','Записать в дневник','primary')}</article>`}r.scrollIntoView()}
  if(a==='save'){s.logs.unshift({date:new Date().toLocaleDateString('ru'),i:s.i,v:s.v,kind:document.querySelector('#record select').value,note:main.querySelector('textarea').value});save();log()}
  if(a==='export'){let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+s.logs.map(entry).join('\n\n')],{type:'text/plain;charset=utf-8'}));link.download='IAM-diary.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)}
 })

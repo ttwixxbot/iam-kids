@@ -139,7 +139,7 @@ function routePlan(){
  <div id="journeyBar"><small>Игровых дней с записью · ${done.size} из ${days}</small><progress aria-label="Дни с записями" max="${days}" value="${done.size}"></progress></div>
  <div class="options schedule">${[0,1,2].map(j=>`<button data-a="slot:${week*3+j}" aria-pressed="${n===j}">${done.has(week*3+j)?'✓ ':''}День ${j+1}</button>`).join('')}</div>
  ${g?tile(g,true)+(!done.has(active)&&routeOptions(active).length>1?btn('another','Другая игра','link swap'):''):'<article>Нет доступной игры для этого дня. Проверьте ограничения и скрытые игры в профиле.</article>'}
- ${last?'<article><small>Запись за '+esc(last.date)+'</small><h2>'+esc(db[last.id].title)+'</h2><p>'+result[last.res]+'</p>'+(next<days?btn('slot:'+next,'Следующий игровой день','cta'):'')+'</article>':''}
+ ${last?'<article><small>Запись за '+esc(last.date)+'</small><h2>'+esc(db[last.id].title)+'</h2><p>'+esc(observationText(last))+'</p>'+(next<days?btn('slot:'+next,'Следующий игровой день','cta'):'')+'</article>':''}
  ${g?`<article><span class="brow">${focusTitle}</span><p>${tip}</p><small>${g.k===3?'Вы можете пропустить этот день.':interest(g)} · ${Guide.levels[modeFor(g)].title}</small></article>`:''}
  <details><summary>Карта семьи</summary>${familyMap()}</details>
  ${next===days?'<article><h2>Маршрут пройден</h2><p>Посмотрите записи и выберите, что хочется повторить.</p>'+btn('diary','К наблюдениям','cta')+'</article>':''}

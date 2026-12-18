@@ -91,11 +91,17 @@ function mountPhoto(root,id,initial,stepsOnly=false){
  zoom=document.createElement('dialog');zoom.className='storyZoom'
  zoom.innerHTML='<div class="row"><small></small><button class="closeZ">Закрыть</button></div><img><p></p><b></b><div class="row"><button class="zprev">Ранее</button><button class="znext cta">Дальше</button></div>'
  zoom.querySelector('.closeZ').onclick=()=>zoom.close()
+ const toGif=get('.toGif')
+ if(toGif){
+  const returnBtn=toGif.cloneNode(true)
+  zoom.querySelector('.row').prepend(returnBtn)
+  returnBtn.onclick=()=>{zoom.close();toGif.click()}
+ }
  zoom.querySelector('.zprev').onclick=()=>go(n-1)
  zoom.querySelector('.znext').onclick=()=>n===2?zoom.close():go(n+1)
  zoom.onkeydown=e=>{if(e.key==='ArrowRight')go(n+1);if(e.key==='ArrowLeft')go(n-1)}
  swipe(zoom.querySelector('img'))
- zoom.onclose=()=>{zoom.remove();zoom=null;get('.nextframe').focus({preventScroll:true})}
+ zoom.onclose=()=>{zoom.remove();zoom=null;get('.nextframe')?.focus({preventScroll:true})}
  document.body.append(zoom);draw();zoom.showModal()
  }
  root.onclick=e=>e.stopPropagation()
@@ -163,10 +169,10 @@ function showLoop(root,id,initial=0,photos=false){
  steps.onclick=()=>{
  const stop=mountPhoto(root,id,initial,true)
  root.querySelector('.strip button[aria-current=true]')?.focus({preventScroll:true})
- const back=document.createElement('button');back.textContent='← Вернуться к GIF';back.type='button'
- back.onclick=()=>{stop();showLoop(root,id,+root.dataset.step);root.querySelector('button:last-child')?.focus({preventScroll:true})}
- root.append(back)
- back.style.gridColumn='1/-1';back.style.gridRow='5'
+ const back=document.createElement('button');back.textContent='← GIF';back.setAttribute('aria-label','Вернуться к GIF');back.type='button';back.className='toGif'
+ back.onclick=()=>{stop();showLoop(root,id,+root.dataset.step);root.querySelector('button:last-child')?.focus({preventScroll:true});if(root.getBoundingClientRect().top<55)root.scrollIntoView({block:'start'})}
+ root.querySelector('.controls').prepend(back)
+ if(root.getBoundingClientRect().top<55)root.scrollIntoView({block:'start'})
  }
  img.onerror=()=>{if(root.contains(img))mountPhoto(root,id,initial,true)}
  if(photos)steps.click();else img.src=loopURL(id)

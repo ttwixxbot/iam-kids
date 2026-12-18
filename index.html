@@ -2,7 +2,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#183e39;font:17px/1.45 system-ui,sans-serif}main,header,nav{max-width:680px;margin:auto;padding:16px}main{padding-bottom:130px;outline:none}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:850;font-size:23px;letter-spacing:-1px;padding-bottom:0}header span{color:#bb4726}small,summary{font-size:14px;letter-spacing:0;font-weight:550;color:#48635e}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(29px,6vw,38px);line-height:1.13;letter-spacing:-1px}h2{font-size:21px;line-height:1.25}article,section,details,aside{border-radius:24px;padding:20px;margin:0 0 14px;background:white}section{background:#d9ecdf}aside,blockquote{background:#fff0cd}blockquote{padding:16px;border-radius:16px;margin:12px 0;font-weight:650;font-size:21px}article p:last-child,section p:last-child{margin:0}button,input,textarea,select{font:inherit;color:inherit;padding:13px;border:1px solid #d6dfdb;border-radius:15px;background:white;max-width:100%;width:100%}button,summary{cursor:pointer}button{font-weight:600;margin:4px 0}button:active{transform:scale(.986)}.cta,button.active{background:#12634f;color:white;border-color:#12634f}.cta{padding:16px}.link{background:none;border:none;color:#18634f}.option{text-align:left;display:flex;justify-content:space-between;gap:8px}.option:after{content:'○'}.option.active:after{content:'✓'}label,legend{display:block;font-weight:650;margin:10px 0 6px}fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}legend{padding:0}input,select{margin-top:5px;font-weight:400}.row>*{flex:1;min-width:0}progress{width:100%;accent-color:#147053;height:10px;margin-bottom:16px}nav{background:white;position:fixed;bottom:0;left:0;right:0;display:flex;box-shadow:0 -4px 25px #233c3310;padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}nav button{font-size:14px;border:0;padding:12px 2px}svg{width:120px;float:right;margin:-5px -10px 0 5px}section{display:flow-root}a{color:#14624e}li{margin:10px 0}ol{padding-left:22px}.t0{background:#d8eee4}.t1{background:#ffead6}.t2{background:#e2ebfc}.t3{background:#f1e4f8}.card{padding:18px;text-align:left;border:none;margin-bottom:10px}.card b{display:block;font-size:20px;margin:5px 0}.card small{display:block}main{overflow-wrap:anywhere}#notice{background:#ffe5c7}#notice:empty{display:none}.danger{color:#963526}details{padding:15px}summary{font-size:16px}summary+p{margin-top:12px}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}pre{white-space:pre-wrap;font:inherit} @media(max-width:370px){main{padding:12px 10px 120px}article,section{padding:15px}svg{width:90px}}
 </style>
 <body class="course"><header><div class="brand"><i aria-hidden="true"></i>ИАМ <span>Kids</span></div><small><a href="family.html">Для печати</a></small></header><div role="status" id="notice"></div><main tabindex="-1"><article>Загружаем игры… Если план не откроется, <a href="./?refresh=4">перезагрузите страницу</a>. Данные браузера очищать не нужно.</article></main><nav hidden></nav>
-<link rel="stylesheet" href="v5.css"><link rel="stylesheet" href="studio.css?v=8"><script src="guide.js?v=8"></script><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="design.css?v=12"><script src="journey.js?v=12"></script><script src="studio.js?v=12"></script><script src="progress.js"></script><script src="scriptbook.js?v=10"></script><script src="games.js?v=8"></script><script>
+<link rel="stylesheet" href="v5.css"><link rel="stylesheet" href="studio.css?v=8"><script src="guide.js?v=8"></script><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="design.css?v=13"><script src="journey.js?v=13"></script><script src="studio.js?v=13"></script><script src="observations.js?v=13"></script><script src="progress.js?v=13"></script><script src="scriptbook.js?v=10"></script><script src="games.js?v=8"></script><script>
 const $=q=>document.querySelector(q),M=$('main'),N=$('nav'),key='iamPlan3',groups=['Речь и общение','Мелкая моторика','Крупная моторика','Мягкие прикосновения'],interests=['Транспорт','Животные','Бытовые дела','Звуки и ритм'],db=raw.split('\n').map((r,id)=>{let [k,min,t,title,tools,start,a,b,c,end,easy,mark]=r.split('|');return {id,k:+k,min:+min,t:+t,title,tools,start,lines:[a,b,c],end,easy,mark,walk:[18,19,20].includes(id)}})
 let s={logs:[],fav:[],off:{},hide:[]},p,d,step=0,filter=-1,from='today',current
 try{s=JSON.parse(localStorage.getItem(key))||s}catch{}
@@ -28,7 +28,7 @@ function show(html,tab=''){
  const back=page==='form'?step||p:page!=='today'
  topbar.innerHTML=back?btn('return','Назад','return')+brand:brand+'<small><a href="family.html">Для печати</a></small>'
 
- if(page==='form'&&!step&&!p)topbar.innerHTML=brand+'<a class="try" href="play.html?v=12">Игры без анкеты →</a>'
+ if(page==='form'&&!step&&!p)topbar.innerHTML=brand+'<a class="try" href="play.html?v=13">Игры без анкеты →</a>'
  if(page==='game')topbar.innerHTML=btn('return','Назад','return')+'<button class="quickFav" data-a="fav" aria-label="В избранное" aria-pressed="'+s.fav.includes(current.id)+'">'+(s.fav.includes(current.id)?'♥':'♡')+'</button>'+btn('observe','Записать итог','cta')
  M.innerHTML=html;N.hidden=!(tab&&page!=='game'&&page!=='note');N.style.display=tab&&page!=='game'&&page!=='note'?'flex':'none';N.innerHTML=['today','all','diary','profile'].map((a,i)=>btn(a,navIcon(i)+['Сегодня','Игры','Дневник','Профиль'][i],tab===a?'active':'')).join('')
  N.querySelector('.active')?.setAttribute('aria-current','page')
@@ -105,20 +105,25 @@ function game(id){
  const u=Guide.items[id],src=Guide.sources[u.source]
  show(`<div class="intro"><small>${groups[g.k]} · ${g.k===3?'до минуты':p.time?'до 5 минут':'1–2 минуты'}</small><h1>${g.title}</h1><p>${g.tools}</p></div>
  ${g.k===3?'<aside><b>Только если малыш хочет.</b> Когда ребёнок здоров и расслаблен, спросите разрешение. Если ответ неясен, кожа раздражена, есть боль, травма или ограничения врача, пропустите. Не разминайте мышцы и не давите. При напряжении, отстранении или отказе сразу остановитесь.</aside>':''}
- ${dayTask(g)}<div id="demo"></div><small class="fine">Фотографии созданы с помощью ИИ. Во время игры будьте рядом. При дискомфорте остановитесь.</small>
+ ${dayTask(g)}<div id="demo"></div><small class="fine">Во время игры будьте рядом. При дискомфорте остановитесь.</small>
  <article id="difficulty"></article>
  <article><span class="brow">Для вашей семьи</span><p>${familyHint(g)}</p>${g.k!==3&&p.priority!=null?'<small>'+actions[p.priority]+'</small>':''}</article>
 
  <details><summary>Чему посвящена игра</summary><p>${u.goal}</p><p><b>В обычной жизни</b></p><p>${u.transfer}</p><a href="${src.url}" target="_blank" rel="noopener noreferrer">${src.title}</a><p><small>Источник описывает общий принцип. Игра составлена для сборника.</small></p></details>
- <article id="observe" tabindex="-1"><span class="brow">После игры</span><h2>${u.watch}</h2><p>${g.k===3?'Выбор дистанции тоже можно отметить.':'Пример для заметки — «'+g.mark.toLowerCase()+'».'}</p>
- ${g.k===3?btn('result:4','Выбрал контакт','cta')+btn('result:5','Выбрал дистанцию')+btn('result:6','Сигнал пока неясен'):btn('result:0','Самостоятельно','cta')+btn('result:1','С моей помощью')+btn('result:2','Пока нет')+btn('result:3','Не захотелось играть')}</article>
+ ${afterPlay(g)}
  ${btn('fav',s.fav.includes(id)?'♥ Убрать из избранного':'♡ В избранное')}${btn('skip','Скрыть из плана','link')}` ,from)
  showLoop($('#demo'),id,selectedStep,wasPhotos);difficulty(g)
 }
-const result=['Самостоятельно','С помощью','Пока нет','Не захотелось играть','Выбрал контакт','Выбрал дистанцию','Сигнал пока неясен']
-let outcome,assigned=null
-function record(i){outcome=i;show(`<h1>${current.title}</h1><p>${Guide.items[current.id].watch} · ${result[i]}</p><label>Новое слово, звук или жест<input maxlength="60" id="signal" placeholder="Например, «дай» или кивок"></label><label>Что запомнилось?</label><textarea aria-label="Наблюдение" rows="4" maxlength="500" placeholder="Можно пропустить"></textarea>${btn('save','Сохранить в дневник','cta')}${btn('game:'+current.id,'Вернуться','link')}`,from)}
-const entry=l=>l.date+' · '+db[l.id].title+'\n'+(l.mode!=null?Guide.levels[l.mode].title+' · ':'')+Guide.items[l.id].watch+' — '+result[l.res]+'\n'+(l.signal?'Новое наблюдение · '+l.signal+'\n':'')+l.note
+const result=['Самостоятельно','С помощью','Пока нет','Не захотелось играть','Выбрал контакт','Выбрал дистанцию','Сигнал пока неясен','Без уточнения']
+let outcome,supportDraft=7,assigned=null
+function record(i){
+ outcome=i
+ const m=moments[current.id]
+ show(`<h1>${current.title}</h1><div class="picked"><small>${m.question}</small><strong>${m.choices[i]}</strong>${btn('return','Изменить ответ','link')}</div>
+ <p class="fine">Можно сохранить сразу или добавить детали.</p>${noteFields(current.id)}${supportField(current.id,supportDraft)}
+ ${btn('save','Сохранить в дневник','cta')}`,from)
+}
+const entry=l=>l.date+' · '+db[l.id].title+'\n'+(l.mode!=null?Guide.levels[l.mode].title+' · ':'')+(l.answer?moments[l.id].question:Guide.items[l.id].watch)+' — '+observationText(l)+(l.answer&&l.res<4?' · '+result[l.res]:'')+'\n'+(l.signal?'Новое наблюдение · '+l.signal+'\n':'')+l.note
 const answer=describe
 function report(){
  let h=s.history
@@ -140,7 +145,7 @@ function leave(){
  if(step){step--;form()}else if(p){({today,diary,profile})[previousForm]();scrollTo(0,editY)}
  return
  }
- if(page==='note'){draft=$('textarea').value;signalDraft=$('#signal').value;game(current.id);scrollTo(0,gameY);return}
+ if(page==='note'){draft=$('textarea').value;signalDraft=$('#signal').value;supportDraft=+($('.support')?.value??7);game(current.id);scrollTo(0,gameY);return}
  if(page==='game'){
  ;({all,diary,today})[returnPage]();scrollTo(0,returnY);return
  }
@@ -166,7 +171,7 @@ document.onclick=e=>{
  if(page==='note')return leave()
  assigned=null
  if(page==='today'&&s.route){let {r,active}=routeInfo();if(r.slots[active]===i)assigned={route:r.id,slot:active}}
- returnY=scrollY;returnPage=page;styleId=modeFor(db[i]);selectedStep=0;wasPhotos=false;draft='';signalDraft='';return game(i)
+ returnY=scrollY;returnPage=page;styleId=modeFor(db[i]);selectedStep=0;wasPhotos=false;supportDraft=7;draft='';signalDraft='';return game(i)
  }
  if(a==='observe'){$('#observe').scrollIntoView({block:'center'});$('#observe').focus({preventScroll:true});return}
  if(a==='fav'){let id=current.id;s.fav=s.fav.includes(id)?s.fav.filter(x=>x!==id):[...s.fav,id];save();const active=s.fav.includes(id);for(const el of document.querySelectorAll('[data-a=fav]')){el.setAttribute('aria-pressed',active);el.textContent=el.matches('.quickFav')?(active?'♥':'♡'):(active?'♥ Убрать из избранного':'♡ В избранное')}return}
@@ -174,7 +179,7 @@ document.onclick=e=>{
  if(a==='restore'){s.hide=[];save();return profile()}
  if(a==='result'){wasPhotos=$('#demo').classList.contains('story8');selectedStep=+$('#demo').dataset.step;gameY=scrollY;record(i);$('textarea').value=draft;$('#signal').value=signalDraft;return}
  if(a==='save'){s.showMap=false;routeDay=null;if(assigned&&s.route){for(const k of Object.keys(s.route.slots))if(+k>assigned.slot&&!s.logs.some(l=>l.route===assigned.route&&l.slot===+k))delete s.route.slots[k]}
- s.logs.unshift({...assigned,signal:$('#signal').value.trim(),id:current.id,mode:styleId,date:date(),note:$('textarea').value,res:outcome});s.off={};save();return diary()}
+ s.logs.unshift({...assigned,signal:$('#signal').value.trim(),id:current.id,mode:styleId,date:date(),note:$('textarea').value,answer:moments[current.id].choices[outcome],res:outcomeFor(current.id,outcome,M)});s.off={};save();return diary()}
  if(a==='delete'&&confirm('Удалить запись?')){s.logs.splice(i,1);save();return diary()}
  if(a==='reset'&&confirm('Удалить анкету, избранное и все записи нового дневника?')){s={logs:[],fav:[],off:{},hide:[],history:[]};p=null;routeDay=null;assigned=null;filter=-1;searchText='';save();return begin()}
  if(a==='export'){let el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+s.history.map(h=>h.date+'\n'+['months',...Object.keys(fields)].map(k=>(k==='months'?'Возраст':fields[k][0])+' — '+answer(h.data,k)).join('\n')).join('\n\n')+'\n\n'+s.logs.map(entry).join('\n\n')]));el.download='IAM-заметки.txt';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),5000)}
