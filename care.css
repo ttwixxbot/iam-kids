@@ -1,0 +1,41 @@
+body .purpose,.stepIdea,.watch{border-radius:18px;padding:14px 17px;margin:12px 0;font-size:16px;line-height:1.4}
+body .purpose{background:var(--tint);color:var(--tone)}
+body .purpose p,.stepIdea p{margin:4px 0 0}
+.purpose b,.watch b,.stepIdea b{font-size:16px;font-weight:850}
+.watch{background:#e8f1e7;display:block}
+.watch b{display:block;color:#175947;margin-bottom:3px}
+body .stepIdea{background:#fff0d6;color:#644321}
+body .lesson .altPlay{margin:13px 0 0;box-shadow:none;padding:2px 0;border:none;border-top:1px solid var(--edge);border-radius:0}
+body .altPlay summary{font-size:16px}
+body .lesson .altPlay p{margin:0 0 10px}
+body .lesson .direction .speech{margin-bottom:10px}
+body #variant{line-height:1.45;margin:10px 0}
+#variant p{margin:8px 0}
+body .course .fullPath,button.fullPath{margin-top:7px;background:white;color:var(--leaf);border:1px solid #bfd4c7;font-size:16px;font-weight:750}
+body details.migrate{margin:12px 0 0;border:none;border-top:1px solid var(--edge);border-radius:0;box-shadow:none;padding:4px 0 0}
+.migrate summary{font-size:14px;color:var(--dim)}
+.migrate #iam-backup{border:none;padding:0}
+.migrate #iam-backup [data-backup=save]{display:none}
+#iam-backup h2{margin-bottom:9px}
+#iam-backup button{margin:12px 0}
+#iam-backup input{white-space:normal;width:100%;padding:9px}
+#iam-backup-status:not(:empty),#notice:not(:empty){max-width:740px;margin:6px auto;padding:10px 16px;font-size:15px;line-height:1.35}
+#noteWarning:not(:empty){color:#9e3325}
+.countDay{background:var(--mint);padding:11px 15px;border-radius:12px}
+.countDay input{min-height:20px;margin:0 8px 0 0;accent-color:var(--leaf)}
+body #situation{margin:0}
+body .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+#find{grid-column:1/-1}
+body .filters select{padding-inline:7px;font-size:16px}
+body #difficulty .options button{padding:9px 5px}
+body .migrate #iam-backup p{font-size:15px}
+body .lesson .baseCaption{display:block;text-align:center;padding:5px 12px;color:var(--dim);font-size:13px}
+@media(min-width:740px){
+ body .filters{grid-template-columns:1.5fr 1fr 1fr}
+ #find{grid-column:auto}
+ body .purpose,body .watch,body .stepIdea{font-size:17px}
+ .course[data-page=game] .intro p{margin:0}
+ .course[data-page=game] #difficulty{margin-top:15px}
+ .course[data-page=game] .watch,.course[data-page=game] .fine{max-width:740px;margin-inline:auto}
+}
+@media(max-width:390px){body .filters{grid-template-columns:1fr}}

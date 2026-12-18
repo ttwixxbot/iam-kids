@@ -44,7 +44,7 @@ function alerts(x){
  if(x.hearing===1||x.concern.includes(1))notes.push('Обсудите слух и развитие речи с педиатром. При вопросах о слухе стоит обратиться к специалисту по слуху.')
  else if(x.hearing>1)notes.push('Если вас беспокоит реакция на звуки, уточните у педиатра, нужна ли проверка слуха.')
  if(x.growth===2)notes.push('Если отсутствие новых навыков вас беспокоит, расскажите об этом педиатру.')
- if(x.concern.includes(2))notes.push('Обсудите трудности с движениями с врачом. Из плана убраны ходьба и прикосновения.')
+ if(x.concern.includes(2))notes.push('Обсудите трудности с движениями с врачом. В плане исключены ходьба, прикосновения и некоторые движения руками.')
  if(x.concern.includes(4))notes.push('При боли остановитесь. Уточните у врача, какие занятия допустимы.')
  if(level(x)>=3)notes.push('Пока доступны только игры на общение. Можно просто посмотреть карточки.')
  return notes.length?'<aside><b>Важно для семьи</b><p>'+notes.join('</p><p>')+'</p></aside>':''
@@ -65,6 +65,7 @@ function familyMap(){
  ${p.situation?'<p><b>Заметка семьи</b><br>'+esc(p.situation)+'</p>':''}
  <small>Это ориентир для игры. Карта не оценивает соответствие возрастным нормам.</small></article>`
 }
+const pilotThemes=[['Знакомство','Три короткие игры. Заметьте, что заинтересовало ребёнка и как он ответил.'],['Пробуем ещё раз','Вернитесь к знакомым играм. Измените одну деталь и сравните ответы в дневнике.']]
 const weekThemes=[
  ['Поймать интерес','Посмотрите, что ребёнок выбрал первым. Повторите это действие за ним.'],
  ['Дождаться ответа','Сделайте короткую паузу в привычном месте. Продолжайте при любом знаке интереса.'],
@@ -103,22 +104,11 @@ function startRoute(weeks){
  s.route={id:Date.now(),weeks,slots:{}}
  routeDay=null;save()
 }
-function routeOptions(n){
- const {r}=routeInfo()
- let ks=level(p)>=3?[0]:p.goals.slice()
- if(p.touch&&level(p)<2)ks.push(3)
- const allGames=ks.flatMap(k=>pool(k)),week=Math.floor(n/3),slot=n%3
- const first=p.priority===5?1:p.priority===6?2:0
- const preferred=ks[(Math.max(0,ks.indexOf(first))+week+slot)%ks.length]
- const earlier=new Set(Object.entries(r.slots).filter(([j])=>Number(j)<n).map(([,id])=>id))
- const last=s.logs.find(l=>l.route===r.id&&l.slot===n-1&&l.id===r.slots[l.slot])
- const rank=g=>score(g)+(g.k===3&&[5,6].includes(s.logs.find(l=>l.id===g.id)?.res)?-480:0)+(r.weeks&&week>0?(week*3+g.id)%7:0)+(g.k===preferred?38:0)-(earlier.has(g.id)?20:0)+(slot===2&&g.id===r.slots[n-2]&&g.k!==3&&![3,5,6].includes(s.logs.find(l=>l.id===g.id)?.res)?170:0)+(last&&last.id===g.id&&[1,2].includes(last.res)&&g.k!==3?190:0)
- return allGames.sort((a,b)=>rank(b)-rank(a))
-}
+function routeOptions(n){return preferredGames(n)}
 function selected(n){
  const r=s.route,options=routeOptions(n)
  const recorded=s.logs.find(l=>l.route===r.id&&l.slot===n)
- if(recorded)return allowed(db[recorded.id])?db[recorded.id]:null
+ if(recorded)return !s.hide.includes(recorded.id)&&allowed(db[recorded.id])?db[recorded.id]:null
  let g=options.find(x=>x.id===r.slots[n])||options[0]
  if(g)r.slots[n]=g.id
  return g
@@ -127,25 +117,26 @@ function routePlan(){
  from='today'
  if(!s.route)startRoute(0)
  const {r,done,next,active,week,days}=routeInfo()
- for(let j=week*3;j<active;j++)selected(j)
- const g=selected(active),n=active%3,theme=weekThemes[week]
+ for(let j=0;j<active;j++)if(s.route.slots[j]==null)selected(j)
+ const g=selected(active),n=active%3,themes=r.weeks===2?pilotThemes:weekThemes,theme=themes[week]
  const last=s.logs.find(l=>l.route===r.id&&l.slot===active)
  const [focusTitle,tip]=g?intentFor(g,active):['','']
   save()
  show(`<span class="brow">${name()} · ${age(p.months)}</span><h1>${r.weeks?'Неделя '+(week+1)+' из '+r.weeks:'Первые три дня'}</h1>
  ${reviewNotice()}${alerts(p)}
 
- ${r.weeks?`<select aria-label="Неделя плана" id="selectWeek">${Array.from({length:r.weeks},(_,j)=>'<option value="'+j+'" '+(week===j?'selected':'')+'>Неделя '+(j+1)+' · '+weekThemes[j][0]+'</option>').join('')}</select><p class="fine">${theme[1]}</p>`:''}
+ ${r.weeks?`<select aria-label="Неделя плана" id="selectWeek">${Array.from({length:r.weeks},(_,j)=>'<option value="'+j+'" '+(week===j?'selected':'')+'>Неделя '+(j+1)+' · '+themes[j][0]+'</option>').join('')}</select><p class="fine">${theme[1]}</p>`:''}
  <div id="journeyBar"><small>Игровых дней с записью · ${done.size} из ${days}</small><progress aria-label="Дни с записями" max="${days}" value="${done.size}"></progress></div>
  <div class="options schedule">${[0,1,2].map(j=>`<button data-a="slot:${week*3+j}" aria-pressed="${n===j}">${done.has(week*3+j)?'✓ ':''}День ${j+1}</button>`).join('')}</div>
- ${g?tile(g,true)+(!done.has(active)&&routeOptions(active).length>1?btn('another','Другая игра','link swap'):''):'<article>Нет доступной игры для этого дня. Проверьте ограничения и скрытые игры в профиле.</article>'}
+ ${g?tile(g,true)+(!done.has(active)&&routeOptions(active).length>1?btn('another','Другая игра','link swap'):''):emptyPlan(last)}
  ${last?'<article><small>Запись за '+esc(last.date)+'</small><h2>'+esc(db[last.id].title)+'</h2><p>'+esc(observationText(last))+'</p>'+(next<days?btn('slot:'+next,'Следующий игровой день','cta'):'')+'</article>':''}
  ${g?`<article><span class="brow">${focusTitle}</span><p>${tip}</p><small>${g.k===3?'Вы можете пропустить этот день.':interest(g)} · ${Guide.levels[modeFor(g)].title}</small></article>`:''}
- <details><summary>Карта семьи</summary>${familyMap()}</details>
+ <details><summary>Карта семьи</summary>${familyMap()}${p.request==null?btn('edit','Дополнить анкету'):''}</details>
  ${next===days?'<article><h2>Маршрут пройден</h2><p>Посмотрите записи и выберите, что хочется повторить.</p>'+btn('diary','К наблюдениям','cta')+'</article>':''}
+ ${r.weeks?'':btn('course:2','План на 2 недели · 6 занятий')}
  <details ${next===days?'open':''}><summary>${r.weeks?'Изменить длительность':'Продолжить после трёх дней'}</summary>
  <p>Три игровых дня в неделю в удобном темпе. План чередует знакомые игры и разные способы участия. Можно менять дни и повторять занятия. Все варианты бесплатны.</p>
- ${[4,12,24].map(w=>btn('course:'+w,(w===4?'1 месяц':w===12?'3 месяца':'6 месяцев')+' · '+w+' недель')).join('')}
+ ${(r.weeks?[2,4,12,24]:[4,12,24]).map(w=>btn('course:'+w,w===2?'2 недели · 6 занятий':(w===4?'1 месяц':w===12?'3 месяца':'6 месяцев')+' · '+w+' недель')).join('')}
  <small>Новый план начнётся с первой недели. Все наблюдения сохранятся.</small></details>
  <a class="bundleLink" href="family.html">Карточки для печати и ролики без интернета</a>${safe}${sourcesPanel()}`,'today')
  if($('#selectWeek'))$('#selectWeek').onchange=e=>{routeDay=3*Number(e.target.value);today()}
@@ -157,7 +148,7 @@ function adaptSurvey(){
  const box=$('[data-text="example"]')
  if(box)box.placeholder=d.voice>=4?'Например, «папа едет», «дай ещё сок».':d.voice>=2?'Какие слова использует сам? Например, «дай», «кот».':'Что означает жест или звук? Например, «би» — машина.'
  }
- if(step===5){
+ if(formPath()[step].includes('concern')){
  const group=$('[data-a="pick:touch:0"]').closest('fieldset')
  const unavailable=level(d)>=2
  group.hidden=unavailable
@@ -182,7 +173,10 @@ function familyHint(g){
 
 function intentFor(g,slot){
  const last=s.logs.find(l=>l.id===g.id),u=Guide.items[g.id]
+ if(level(p)>=3)return ['Просмотр для взрослого','Посмотрите на иллюстрацию вместе. Не просите повторять действия.']
+ if(tipFor(last))return ['По вашей записи',tipFor(last)]
  if(g.k===3)return ['Выбор ребёнка',u.easy]
+ if(level(p)<2&&p.months>=36&&slot%3===1)return ['Новый поворот',ageTip(g.id,p.months)]
  if(last&&[1,2].includes(last.res)&&slot%3!==2)return ['Знакомая игра попроще',u.easy+' Оставьте малышу один посильный ход.']
  if(slot%3===2)return ['Попробуйте в быту',u.transfer]
  if(modeFor(g)===2)return ['Малыш задаёт правила',u.hard]

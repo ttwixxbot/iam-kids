@@ -4,6 +4,7 @@ let searchText='',styleId=1
 const modeFor=g=>{
  const prev=s.logs.filter(l=>l.id===g.id)
  if(g.k===3)return 0
+ const byAction=selectedLevel(g);if(byAction!=null&&level(p)<2&&!(g.k===1&&!p.hands)&&!(g.k===2&&p.body!==2))return byAction
  if(!prev.length&&p.mimic>=3)return 0
  if((g.k===1&&!p.hands)||(g.k===2&&p.body!==2)||[1,2,3].includes(prev[0]?.res))return 0
  if(prev.length>=2&&prev.slice(0,2).every(l=>l.res===0))return 2
@@ -19,19 +20,21 @@ function interest(g){
 }
 function tile(g,big=false){
  const u=Guide.items[g.id]
- return btn('game:'+g.id,`<img loading="${big?'eager':'lazy'}" src="${photo(g.id,g.id===1?2:0)}" alt=""><span class="kind${g.k}"><em>${s.fav.includes(g.id)?'♥ ':''}${groups[g.k]} · ${g.k===3?'до минуты':p.time?'5 мин':'2 мин'}</em><b>${g.title}</b><small>${big?u.goal:g.tools}</small>${big?'<span class="open">Открыть игру</span>':''}</span>`,big?'card big':'card')
+ return btn('game:'+g.id,`<img loading="${big?'eager':'lazy'}" src="${photo(g.id,g.id===1?2:0)}" alt=""><span class="kind${g.k}"><em>${s.fav.includes(g.id)?'♥ ':''}${groups[g.k]} · ${g.k===3?'до минуты':p.time?'5 мин':'2 мин'}</em><b>${g.title}</b><small>${big?purposes[g.id][1]:purposes[g.id][0]+' · '+g.tools}</small>${big?'<span class="open">Открыть игру</span>':''}</span>`,big?'card big':'card')
 }
 function sourcesPanel(){return '<details class="sourceList"><summary>На чём основаны игры</summary><p>Мы использовали общие рекомендации по общению, совместной игре и движению. Сценарии и уровни составлены для этого сборника и не проходили оценку этих организаций. Возраст — ориентир для подбора игр.</p>'+Guide.sources.map(x=>'<a target="_blank" rel="noopener noreferrer" href="'+x.url+'">'+x.title+'</a>').join('')+'</details>'}
 function catalog(){
  from='all'
- show(`<div class="catalogTop"><h1>Игры</h1><button id="favorites" aria-pressed="${filter===-2}">♡ Избранное · ${s.fav.length}</button></div><div class="filters"><input id="find" type="search" aria-label="Поиск по названию или предмету" placeholder="Поиск по играм" value="${esc(searchText)}"><select id="filter" aria-label="Направление">${['Избранное','Все направления',...groups].map((x,i)=>'<option value="'+(i-2)+'" '+(filter===i-2?'selected':'')+'>'+x+'</option>').join('')}</select></div><div id="catalog"></div>${level(p)<2?'<details><summary>Ещё 49 тем для разговоров</summary><p>В дополнительной библиотеке можно выбрать одну из восьми ситуаций на тему. Здесь нет фильтров по возрасту и двигательным навыкам. Записи хранятся отдельно.</p><a href="library.html">Открыть текстовые игры</a></details>':''}${safe}${sourcesPanel()}`,'all')
+ show(`<div class="catalogTop"><h1>Игры</h1><button id="favorites" aria-pressed="${filter===-2}">♡ Избранное · ${s.fav.length}</button></div><div class="filters"><input id="find" type="search" aria-label="Поиск по названию или предмету" placeholder="Поиск по играм" value="${esc(searchText)}"><select id="filter" aria-label="Направление">${['Избранное','Все направления',...groups].map((x,i)=>'<option value="'+(i-2)+'" '+(filter===i-2?'selected':'')+'>'+x+'</option>').join('')}</select>${quickFilter()}</div>${safetyBanner()}<div id="catalog"></div>${level(p)<2?'<details><summary>Ещё 49 тем для разговоров</summary><p>В дополнительной библиотеке можно выбрать одну из восьми ситуаций на тему. Здесь нет фильтров по возрасту и двигательным навыкам. Наблюдения можно посмотреть в общем дневнике.</p><a href="library.html">Открыть текстовые игры</a></details>':''}${safe}${sourcesPanel()}`,'all')
  const draw=()=>{
  filter=+$('#filter').value;$('#favorites').setAttribute('aria-pressed',filter===-2);searchText=$('#find').value
- const list=db.filter(g=>allowed(g)&&(filter===-1||filter===g.k||filter===-2&&s.fav.includes(g.id))&&(g.title+' '+g.tools+' '+Guide.items[g.id].goal).toLowerCase().includes(searchText.toLowerCase().trim()))
+ situation=+$('#situation').value
+ const poolNow=situationList[situation][1]
+ const list=db.filter(g=>allowed(g)&&(!poolNow||poolNow.includes(g.id))&&(filter===-1||filter===g.k||filter===-2&&s.fav.includes(g.id))&&(g.title+' '+g.tools+' '+purposes[g.id].join(' ')+' '+Guide.items[g.id].goal).toLowerCase().includes(searchText.toLowerCase().trim()))
  $('#catalog').innerHTML=list.map(g=>tile(g)).join('')||(filter===-2&&!s.fav.length?'<article>Нажмите ♡ в открытой игре, чтобы добавить её сюда.</article>':'<article>Нет подходящих игр. Попробуйте другое слово или направление.</article>')
  }
- $('#filter').onchange=$('#find').oninput=draw
- $('#favorites').onclick=()=>{$('#find').value='';$('#filter').value=filter===-2?-1:-2;draw()}
+ $('#situation').onchange=$('#filter').onchange=$('#find').oninput=draw
+ $('#favorites').onclick=()=>{$('#situation').value=0;$('#find').value='';$('#filter').value=filter===-2?-1:-2;draw()}
  draw()
 }
 function mountPhoto(root,id,initial,stepsOnly=false){
@@ -111,10 +114,11 @@ function mountPhoto(root,id,initial,stepsOnly=false){
  swipe(shot);draw();return stop
 }
 function difficulty(g){
- const u=Guide.items[g.id],box=$('#difficulty')
+ const box=$('#difficulty')
  const draw=()=>{
- box.innerHTML='<h2>Как играть сегодня</h2><div class="options">'+Guide.levels.map((v,i)=>'<button aria-pressed="'+(styleId===i)+'">'+v.title+'</button>').join('')+'</div><p>'+[u.easy,stories[g.id][6],u.hard][styleId]+'</p><small>'+Guide.levels[styleId].desc+'</small>'
- box.querySelectorAll('button').forEach((el,i)=>el.onclick=e=>{e.stopPropagation();styleId=i;draw();box.querySelectorAll('button')[i].focus({preventScroll:true})})
+ box.innerHTML='<h2>Выберите уровень</h2><div class="options">'+Guide.levels.map((v,i)=>'<button aria-pressed="'+(styleId===i)+'">'+v.title+'</button>').join('')+'</div><p id="variant" aria-live="polite"></p><small>'+Guide.levels[styleId].desc+'</small>'
+ showVariant(g.id)
+ box.querySelectorAll('button').forEach((el,i)=>el.onclick=e=>{e.stopPropagation();styleId=i;draw();if(document.querySelector('#demo.animated'))document.querySelector('#demo .direction').scrollIntoView({block:'center'});box.querySelectorAll('button')[i].focus({preventScroll:true})})
  };draw()
 }
 const activities = `Куда поедем?|Поставьте рядом две открытые коробки. Подкатите машинку к ним и остановитесь. Когда малыш посмотрит на одну из коробок или укажет на неё, закатите туда машинку.|Два домика можно сделать из диванных подушек. Если ребёнку проще сказать «би-би», назовите машинку так.
@@ -142,7 +146,7 @@ const activities = `Куда поедем?|Поставьте рядом две 
 Один круг на рукаве|Сначала нарисуйте пальцем круг на собственном рукаве. Спросите разрешения. Только при явном согласии легко проведите один круг по ткани на предплечье ребёнка и уберите палец.|Пусть улитка гуляет по вашему рукаву или по подушке. Назовите движение коротко — «круг».
 Дорожка до кисти|Покажите движение на себе и спросите разрешения. Только при явном согласии один раз легко проведите ладонью по рукаву ребёнка в сторону кисти. Остановитесь перед кистью и поднимите руку.|Можно провести дорожку по своему рукаву или в воздухе. Скажите «едет», а в конце — «стоп».
 Куда сядет бабочка?|Покажите полёт пальцами. Спросите, можно ли бабочке сесть. Если малыш согласен и сам подставляет руку, едва коснитесь тыльной стороны кисти кончиками пальцев и сразу поднимите их.|Бабочка может сесть на стол или подушку. Придумайте вместе звук взлёта, например «фьють».`.split('\n').map(row=>row.split('|'))
-const loopURL=id=>id===11?'post.gif':'loops/'+id+'.gif'+(id===3?'?v=14':'')
+const loopURL=id=>id===11?'post.gif':'loops/'+id+'.gif'+'?v=16'
 function showLoop(root,id,initial=0,photos=false){
  const [heading,how,tip]=activities[id]
  const speech=Math.min(2,Math.max(0,p?.speech??1))
@@ -151,7 +155,7 @@ function showLoop(root,id,initial=0,photos=false){
 
  root.className='lesson animated kind'+(id<7?0:id<14?1:id<21?2:3)
  root.onclick=e=>e.stopPropagation()
- root.innerHTML=`<img alt="${heading} ${how}" style="width:100%;display:block;max-width:560px;margin:auto;height:auto;aspect-ratio:560/432" width="560"><div class="row" style="padding:12px"><button class="cta" type="button" disabled>Загрузка…</button><button type="button">Фото по шагам</button></div><div class="direction"><h2>${heading}</h2><p>${how}</p><div class="speech"><span class="brow">${id===11?'Если на картинке мяч':'Можно сказать'}</span>«${quote}»</div><p style="margin:15px 0 0">${tip}</p></div>`
+ root.innerHTML=`<img alt="${heading} ${how}" style="width:100%;display:block;max-width:560px;margin:auto;height:auto;aspect-ratio:560/432" width="560"><div class="row" style="padding:12px"><button class="cta" type="button" disabled>Загрузка…</button><button type="button">Фото по шагам</button></div><div class="direction"><h2>${heading}</h2><p>${how}</p><div class="speech"><span class="brow">${id===11?'Если на картинке мяч':'Можно сказать'}</span>«${quote}»</div><details class="altPlay"><summary>Как изменить игру</summary><p>${tip}</p></details></div>`
  const img=root.querySelector('img'),[toggle,steps]=root.querySelectorAll('button')
  const still=document.createElement('canvas')
  still.style.cssText=img.style.cssText
@@ -168,9 +172,10 @@ function showLoop(root,id,initial=0,photos=false){
  img.onload=()=>{if(!root.contains(img)||!toggle.disabled)return;toggle.disabled=false;toggle.textContent="Остановить";if(matchMedia('(prefers-reduced-motion: reduce)').matches&&!paused)freeze()}
  steps.onclick=()=>{
  const stop=mountPhoto(root,id,initial,true)
+ if(document.querySelector('#difficulty'))showVariant(id)
  root.querySelector('.strip button[aria-current=true]')?.focus({preventScroll:true})
  const back=document.createElement('button');back.textContent='← GIF';back.setAttribute('aria-label','Вернуться к GIF');back.type='button';back.className='toGif'
- back.onclick=()=>{stop();showLoop(root,id,+root.dataset.step);root.querySelector('button:last-child')?.focus({preventScroll:true});if(root.getBoundingClientRect().top<55)root.scrollIntoView({block:'start'})}
+ back.onclick=()=>{stop();showLoop(root,id,+root.dataset.step);if(document.querySelector('#difficulty'))showVariant(id);root.querySelector('button:last-child')?.focus({preventScroll:true});if(root.getBoundingClientRect().top<55)root.scrollIntoView({block:'start'})}
  root.querySelector('.controls').prepend(back)
  if(root.getBoundingClientRect().top<55)root.scrollIntoView({block:'start'})
  }
