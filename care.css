@@ -39,3 +39,5 @@ body .lesson .baseCaption{display:block;text-align:center;padding:5px 12px;color
  .course[data-page=game] .watch,.course[data-page=game] .fine{max-width:740px;margin-inline:auto}
 }
 @media(max-width:390px){body .filters{grid-template-columns:1fr}}
+.family #order a[download]{display:inline-flex;align-items:center;min-height:48px}
+body.archive button.on{background:#124d40;color:white;opacity:1;transition:none}
