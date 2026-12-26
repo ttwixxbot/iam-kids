@@ -1,0 +1,19 @@
+.player-card { scroll-margin-top: 82px; }
+.player-card .step-tabs button { padding: 5px 2px; min-height: 44px; }
+.player-card .step-tabs [aria-pressed=true] { background:var(--primary);color:white; }
+.player-card.has-media .media-stage {
+  display:flex; flex-direction:column; justify-content:center;
+  height:auto; max-height:none; aspect-ratio:auto; align-self:center;
+  background:var(--surface);
+}
+.media-stage :is(img,canvas) {
+  display:block; width:100%; height:auto; max-height:52vh;
+  object-fit:contain; aspect-ratio:4/3; background:#faf7f0;
+}
+.media-stage.gif-mode :is(img,canvas) { aspect-ratio:560/432; }
+.media-stage .media-overlay-bar {position:static;padding:10px;display:grid;grid-template-columns:1fr 1fr}
+.media-stage .media-pill {min-height:44px;padding:6px 4px;box-shadow:none;background:var(--surface-soft);border-radius:14px;font-size:14px}
+.media-stage .media-pill:first-child {background:var(--primary);color:white}
+.zoom-dialog img {touch-action:pan-y pinch-zoom}
+.zoom-dialog [data-to-gif],.zoom-dialog [data-close] {width:auto;min-height:44px}
+@media(min-width:740px){.player-card.has-media .media-stage{grid-row:1/3}}

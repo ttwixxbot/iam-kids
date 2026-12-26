@@ -1,0 +1,25 @@
+.catalog-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;gap:8px}
+.catalog-title h1{margin:0}
+.catalog-title button{width:auto}
+.catalog-selects{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.catalog-selects select{flex:1 1 152px;min-width:0;font-size:15px;padding-inline:9px}
+.catalog-note{padding:12px 16px;border-radius:16px;background:var(--warm);color:var(--warm-ink);font-size:15px}
+body[data-page=all] .chip-row{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}
+body[data-page=all] .chip{flex:1 1 auto;padding:7px 10px;min-height:44px;font-size:15px}
+@media(max-width:550px){body[data-page=all] .chip-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}body[data-page=all] .chip{padding-inline:3px;font-size:14px}}
+body[data-page=survey] fieldset{min-width:0}
+button:focus-visible,select:focus-visible{outline:3px solid #99502f;outline-offset:3px}
+.header-inner .kid-pill,.kid-pill span{min-width:0}
+.header-inner .kid-pill{min-height:44px}
+@media(max-width:375px){
+ .header-inner{padding-inline:10px;gap:5px}
+ .brand{gap:3px;font-size:19px}
+ .header-inner .kid-pill{padding-inline:8px;max-width:49vw}
+ .catalog-selects select{flex-basis:100%}
+}
+body[data-page=today] .chip-row{flex-wrap:wrap;gap:6px;overflow:visible}
+body[data-page=today] .chip-row button{flex:1 1 auto;padding:7px 10px;min-height:44px;font-size:14px}
+.catalog-selects select{font-size:16px}
+body[data-page=all] .game-tile-info small,body[data-page=all] .game-tile-info b{overflow-wrap:anywhere}
+body[data-page=all] .game-tile-info{min-width:0}
+body [hidden]{display:none!important}

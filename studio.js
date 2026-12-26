@@ -105,7 +105,7 @@ function mountPhoto(root,id,initial,stepsOnly=false,preview=null){
  root.dataset.step=n
  images.forEach((img,j)=>{img.classList.toggle('visible',j===n);img.alt=j===n?lines[n]:''})
  root.querySelectorAll('.strip button').forEach((el,j)=>el.setAttribute('aria-current',j===n))
- get('.direction').innerHTML='<h2>'+title()+'</h2><p>'+lines[n]+'</p>'+(n===0&&!mail&&!preview?'<p>'+activities[id][2]+'</p>':'')+'<div class="speech"><span class="brow">'+(mail&&n<2?'Если на картинке мяч':'Можно сказать')+'</span>«'+say()+'»</div>'
+ get('.direction').innerHTML='<h2>'+title()+'</h2><p>'+lines[n]+'</p>'+(n===0&&!mail&&!preview?'<p>'+activities[id][2]+'</p>':'')+'<div class="speech"><span class="brow">Можно сказать</span>«'+say()+'»</div>'
  if(preview)get('.speech').remove()
  prev.disabled=!n;next.textContent=n===2?($('#observe')?'К наблюдениям':'Повторить'):'Следующий шаг'
  updatePlay();imageStatus()
@@ -187,12 +187,12 @@ const loopURL=id=>id===11?'post.gif':'loops/'+id+'.gif'+'?v=16'
 function showLoop(root,id,initial=0,photos=false,preview=null){
  const [heading,how,tip]=preview?['Что происходит',preview.join(' '),'']:activities[id]
  const speech=Math.min(2,Math.max(0,p?.speech??1))
- const quote=id===11?['Мяч!','Вот мяч! Где мяч?','Вот мяч! Где мяч? Спрятался! Достанем?'][speech]:stories[id].slice(3,6).map(row=>row.split('/')[speech]).join(' ')
+ const quote=id===11?['Цветок!','Вот цветок! Где цветок?','Вот цветок! Где цветок? Спрятался! Достанем?'][speech]:stories[id].slice(3,6).map(row=>row.split('/')[speech]).join(' ')
  root.dataset.step=initial||0
 
  root.className='lesson animated kind'+(id<7?0:id<14?1:id<21?2:3)
  root.onclick=e=>e.stopPropagation()
- root.innerHTML=`<img alt="${heading} ${how}" style="width:100%;display:block;max-width:560px;margin:auto;height:auto;aspect-ratio:560/432" width="560"><div class="row" style="padding:12px"><button class="cta" type="button" disabled>Загрузка…</button><button type="button">Фото по шагам</button></div><div class="direction"><h2>${heading}</h2><p>${how}</p><div class="speech"><span class="brow">${id===11?'Если на картинке мяч':'Можно сказать'}</span>«${quote}»</div><details class="altPlay"><summary>Как изменить игру</summary><p>${tip}</p></details></div>`
+ root.innerHTML=`<img alt="${heading} ${how}" style="width:100%;display:block;max-width:560px;margin:auto;height:auto;aspect-ratio:560/432" width="560"><div class="row" style="padding:12px"><button class="cta" type="button" disabled>Загрузка…</button><button type="button">Фото по шагам</button></div><div class="direction"><h2>${heading}</h2><p>${how}</p><div class="speech"><span class="brow">Можно сказать</span>«${quote}»</div><details class="altPlay"><summary>Как изменить игру</summary><p>${tip}</p></details></div>`
  if(preview){root.querySelector('.altPlay').remove();if(!allowed(db[id]))root.querySelector('.speech').remove()}
  const img=root.querySelector('img'),[toggle,steps]=root.querySelectorAll('button')
  const still=document.createElement('canvas')

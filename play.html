@@ -1,46 +1,122 @@
-<!doctype html><html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Все игры · ИАМ Kids</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="v5.css?v=8"><link rel="stylesheet" href="studio.css?v=8">
-<style>
-*{box-sizing:border-box}body{margin:0;font:17px/1.45 system-ui,sans-serif}
-header,main{max-width:660px;margin:auto}header{display:flex;align-items:center;justify-content:space-between}
-button,select{font:inherit;color:inherit;background:white;width:100%;border:1px solid #dfe3dd;padding:11px;border-radius:14px;cursor:pointer;font-weight:600}
-button:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
-h1,h2,p{margin:0 0 12px}.cta{background:#174f40;color:#fff;text-decoration:none}
-aside,details{padding:15px 18px;margin:12px 0;background:white}summary{cursor:pointer;font-weight:600}summary+p{margin-top:12px}
-main>a{display:block;border-radius:16px;text-align:center;padding:15px}main{padding-bottom:40px}
-</style><link rel="stylesheet" href="design.css?v=16"><link rel="stylesheet" href="care.css?v=16"></head>
-<body class="gallery"><header><a class="return" href="./">К плану</a><div class="brand"><i aria-hidden="true"></i>ИАМ <span>Kids</span></div></header>
-<main>
-<div class="picker"><label for="pick" class="brow">Выберите игру</label>
-<div class="gameSelect"><span id="pickText" aria-hidden="true"></span><select id="pick" style="margin:6px 0 10px"></select></div>
-<div class="row"><button id="prev" aria-label="Предыдущая игра">‹</button><button id="next" aria-label="Следующая игра">›</button></div>
-</div><p id="tools" style="margin-top:12px"></p>
-<aside id="care" hidden>Только если малыш хочет. При боли, ограничениях врача или сомнениях пропустите игру. Сначала покажите на себе. Если ребёнок отворачивается или напрягается, остановитесь. Повторять за анимацией по кругу не нужно.</aside>
-<div id="why"></div><div id="demo"></div><div id="extra"></div><div class="row browse"><button onclick="document.getElementById('prev').click()">← Назад</button><button onclick="document.getElementById('next').click()">Дальше →</button></div>
-<a class="cta" href="./?v=16">Подобрать игры по анкете</a>
-<small class="fine">Примеры для взрослых. Во время игры будьте рядом с ребёнком.</small>
-</main><script src="games.js?v=8"></script><script src="scriptbook.js?v=10"></script><script src="guide.js?v=8"></script><script src="observations.js?v=16"></script><script src="purpose.js?v=16"></script><script src="studio.js?v=16"></script>
-<script>
-const p={speech:1},$=q=>document.querySelector(q),games=raw.split('\n').map(l=>l.split('|')),pick=$('#pick')
-games.forEach((g,i)=>pick.add(new Option((i+1)+' · '+g[3],i)))
-function openGame(){
- const i=Math.max(0,Math.min(24,parseInt(location.hash.slice(1),10)-1||0))
- pick.value=i
- const g=games[i]
- $('#pickText').textContent=g[3]
- $('.picker label').textContent='Игра '+(i+1)+' из 25 · Выбрать'
- document.title=g[3]+' · ИАМ Kids'
- $('#prev').disabled=!i;$('#next').disabled=i===24;$('.browse button:first-child').disabled=!i;$('.browse button:last-child').disabled=i===24
- $('#tools').textContent='Без анкеты · От '+g[1]+' мес. · '+g[4]
- $('#care').hidden=i<21
- $('#why').innerHTML=purposePanel(i);$('#extra').innerHTML=watchPanel(i)+previewMore(i)
- const demo=document.createElement('div')
- demo.id='demo';$('#demo').replaceWith(demo)
- mountPhoto(demo,i,0);window.scrollTo(0,0)
-}
-pick.onchange=()=>location.hash=+pick.value+1
-$('#next').onclick=()=>location.hash=+pick.value+2
-$('#prev').onclick=()=>location.hash=+pick.value
-window.onhashchange=openGame;openGame()
-</script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Все 25 игр · ИАМ Kids</title>
+  <meta name="theme-color" content="#faf7f0">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="app.css?v=20">
+<link rel="stylesheet" href="edition.css?v=22"></head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="./#games" class="icon-btn">‹ Все игры</a>
+      <a href="./" class="brand"><img src="icon.svg" alt="" class="brand-logo">ИАМ <span>Kids</span></a>
+    </div>
+  </header>
+
+  <main style="padding-bottom:44px">
+    <div class="card-box" style="padding:14px">
+      <label style="margin:0 0 8px" for="pick" id="pickLabel">Игра 1 из 25</label>
+      <div class="row">
+        <select id="pick" style="flex:3"></select>
+        <button type="button" class="btn-soft" id="prev" style="flex:0 0 48px" aria-label="Предыдущая">‹</button>
+        <button type="button" class="btn-soft" id="next" style="flex:0 0 48px" aria-label="Следующая">›</button>
+      </div>
+    </div>
+
+    <div id="content"></div>
+
+    <div class="row" style="margin:14px 0">
+      <button type="button" class="btn-soft" id="prevBottom">← Предыдущая</button>
+      <button type="button" class="btn-soft" id="nextBottom">Следующая →</button>
+    </div>
+
+    <a href="./" class="btn-primary" style="display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:16px;text-decoration:none;color:#fff;font-weight:800">Открыть личный план и дневник →</a>
+  </main>
+
+  <script src="games.js?v=20"></script>
+  <script src="scriptbook.js?v=20"></script>
+  <script src="guide.js?v=20"></script>
+  <script src="purpose.js?v=20"></script>
+  <script src="observations.js?v=20"></script>
+  <script>
+    const $ = q => document.querySelector(q);
+    const esc = x => String(x).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    const games = raw.split('\n').map(l => l.split('|'));
+    const pick = $('#pick');
+    games.forEach((g, i) => pick.add(new Option((i + 1) + ' · ' + g[3], i)));
+
+    let step = 0, showGif = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function renderGame() {
+      const i = Math.max(0, Math.min(24, parseInt(location.hash.slice(1), 10) - 1 || 0));
+      pick.value = i;
+      const g = games[i];
+      const story = stories[i];
+      $('#pickLabel').textContent = `Игра ${i + 1} из 25 · от ${g[1]} мес.`;
+      document.title = g[3] + ' · ИАМ Kids';
+      $('#prev').disabled = $('#prevBottom').disabled = i === 0;
+      $('#next').disabled = $('#nextBottom').disabled = i === 24;
+
+      const photoSrc = `photos/${i}-${step}.webp${i === 11 ? '?v=20' : ''}`;
+      const gifSrc = i === 11 ? 'post.gif?v=20' : `loops/${i}.gif?v=16`;
+
+      $('#content').innerHTML = `
+        <h1 style="margin:8px 0 6px">${esc(g[3])}</h1>
+        <p class="muted">${esc(purposes[i][1])}</p>
+        <div class="tools-bar"><span class="tool-pill">🧺 ${esc(g[4])}</span></div>
+        ${i >= 21 ? '<div class="card-box warn" style="font-size:14px"><b>Только если малыш хочет.</b> Покажите на себе и спросите разрешения. При отказе сразу остановитесь.</div>' : ''}
+        <div class="player-card has-media">
+          <div class="step-tabs">
+            ${[0, 1, 2].map(j => `<button type="button" data-s="${j}" ${!showGif && step === j ? 'aria-current="step"' : ''}>Шаг ${j + 1}</button>`).join('')}
+          </div>
+          <div class="media-stage ${showGif ? 'gif-mode' : ''}">
+            <img src="${showGif ? gifSrc : photoSrc}" alt="${esc(story[step])}">
+            <div class="media-overlay-bar">
+              <button type="button" class="media-pill" id="toggleGif">${showGif ? '📷 По шагам' : '▶ Показать GIF'}</button>
+            </div>
+          </div>
+          <div class="step-body">
+            <div>
+              <span class="brow">${showGif ? 'Вся игра' : `Шаг ${step + 1} из 3`}</span>
+              <p>${esc(showGif ? story.slice(0, 3).join(' ') : story[step])}</p>
+              <div class="speech-box">
+                <span class="brow">Скажите малышу</span>
+                <div class="speech-quote">«${esc(showGif ? story.slice(3, 6).map(r => r.split('/')[1]).join(' ') : story[step + 3].split('/')[1])}»</div>
+              </div>
+            </div>
+            ${!showGif ? `
+              <div class="step-nav">
+                <button type="button" class="btn-soft" data-s="${step - 1}" ${step === 0 ? 'disabled' : ''}>← Назад</button>
+                <button type="button" class="btn-primary" data-s="${step < 2 ? step + 1 : 0}">${step < 2 ? 'Дальше →' : '↻ Сначала'}</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+        <details>
+          <summary>Что заметить и как продолжить в быту</summary>
+          <p><b>Что заметить:</b> ${esc(purposes[i][2])}</p>
+          <p><b>В обычной жизни:</b> ${esc(Guide.items[i].transfer)}</p>
+        </details>
+      `;
+
+      $('#content').querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+        step = Math.max(0, Math.min(2, Number(b.dataset.s)));
+        showGif = false;
+        renderGame();
+      });
+      $('#toggleGif').onclick = () => { showGif = !showGif; renderGame(); };
+    }
+
+    const goIdx = idx => { step = 0; showGif = !matchMedia("(prefers-reduced-motion: reduce)").matches; location.hash = idx + 1; window.scrollTo(0, 0); };
+    pick.onchange = () => goIdx(+pick.value);
+    $('#next').onclick = $('#nextBottom').onclick = () => goIdx(Math.min(24, +pick.value + 1));
+    $('#prev').onclick = $('#prevBottom').onclick = () => goIdx(Math.max(0, +pick.value - 1));
+    window.onhashchange = renderGame;
+    renderGame();
+  </script>
+</body>
+</html>

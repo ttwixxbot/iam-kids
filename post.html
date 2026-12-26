@@ -1,22 +1,86 @@
-<!doctype html><html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Почта для семьи · ИАМ Kids</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="v5.css?v=8"><link rel="stylesheet" href="studio.css?v=8">
-<style>
-*{box-sizing:border-box}body{margin:0;font:17px/1.45 system-ui,sans-serif}
-header,main{max-width:660px;margin:auto}header{display:flex;align-items:center;justify-content:space-between}
-button,select{font:inherit;color:inherit;background:white;width:100%;border:1px solid #dfe3dd;padding:11px;border-radius:14px;cursor:pointer;font-weight:600}
-button:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
-h1,h2,p{margin:0 0 12px}.cta{background:#174f40;color:#fff;text-decoration:none}
-aside,details{padding:15px 18px;margin:12px 0;background:white}summary{cursor:pointer;font-weight:600}summary+p{margin-top:12px}
-main>a{display:block;border-radius:16px;text-align:center;padding:15px}main{padding-bottom:40px}
-</style><link rel="stylesheet" href="design.css?v=16"><link rel="stylesheet" href="care.css?v=16"></head>
-<body class="example"><header><a class="return" href="play.html?v=16#12">К играм</a><div class="brand"><i aria-hidden="true"></i>ИАМ <span>Kids</span></div></header>
-<main><div class="intro"><small>Мелкая моторика · От 2 лет · 2–5 минут</small><h1>Почта для семьи</h1><p>Возьмите конверт и открытку, которая легко в него входит. Предложите малышу отправить письмо кому-то из близких.</p></div>
-<div id="why"></div><div id="demo"></div>
-<details><summary>Как подготовиться</summary><p>Положите конверт на стол открытым краем к ребёнку. Проверьте, чтобы на нём не было скрепок и застёжек.</p><img src="photos/post.webp" alt="Раскрытый конверт и открытка с подсолнухом" style="width:100%;border-radius:16px"></details>
-<aside><h2>Если открытка мнётся</h2>Вложите её почти до конца сами. Оставьте малышу последний толчок ладошкой или предложите, наоборот, достать письмо.</aside>
-<aside><h2>Что заметить</h2>Как ребёнок держит открытку? Что помогло ему продвинуть её внутрь? Запишите один конкретный момент, например «Сам поправил уголок».</aside>
-<a class="cta" href="./#games">Подобрать игры для ребёнка</a>
-<small class="fine">Пример без анкеты. Играйте вместе под присмотром взрослого и остановитесь, если ребёнку некомфортно.</small></main>
-<script src="scriptbook.js?v=10"></script><script src="guide.js?v=8"></script><script src="observations.js?v=16"></script><script src="purpose.js?v=16"></script><script src="studio.js?v=16"></script>
-<script>const p={speech:1},$=q=>document.querySelector(q),esc=s=>s.replaceAll('"','&quot;');$('#why').innerHTML=purposePanel(11);mountPhoto($('#demo'),11,0)</script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Почта для семьи · ИАМ Kids</title>
+  <meta name="theme-color" content="#faf7f0">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="app.css?v=20">
+<link rel="stylesheet" href="edition.css?v=22"></head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="./#game/11" class="icon-btn">‹ Открыть в приложении</a>
+      <a href="./" class="brand"><img src="icon.svg" alt="" class="brand-logo">ИАМ <span>Kids</span></a>
+    </div>
+  </header>
+
+  <main style="padding-bottom:44px">
+    <span class="tag cat-1">Мелкая моторика · От 2 лет · 2–5 мин</span>
+    <h1 style="margin:8px 0 6px">Почта для семьи</h1>
+    <p class="muted">Возьмите конверт и открытку, которая легко в него входит. Предложите малышу отправить письмо кому-то из близких.</p>
+
+    <div class="tools-bar">
+      <span class="tool-pill">✉️ Конверт без скрепок</span>
+      <span class="tool-pill">🌻 Открытка с картинкой</span>
+    </div>
+
+    <div id="player"></div>
+
+    <details>
+      <summary>Как подготовиться</summary>
+      <p>Положите конверт на стол открытым краем к ребёнку. Проверьте, чтобы на нём не было скрепок и застёжек.</p>
+      <img src="photos/post.webp" alt="Раскрытый конверт и открытка с подсолнухом" style="width:100%;border-radius:16px;margin-top:8px">
+    </details>
+
+    <div class="card-box soft">
+      <h3>Если открытка мнётся</h3>
+      <p style="font-size:15px">Вложите её почти до конца сами. Оставьте малышу последний толчок ладошкой или предложите, наоборот, достать письмо.</p>
+    </div>
+
+    <a href="./#games" class="btn-primary" style="display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:16px;text-decoration:none;color:#fff;font-weight:800;margin-top:14px">Подобрать игры для ребёнка →</a>
+  </main>
+
+  <script src="scriptbook.js?v=20"></script>
+  <script>
+    let step = 0, showGif = false;
+    const story = stories[11];
+    const titles = ['Подготовьте письмо', 'Вложите открытку', 'Отправьте письмо'];
+    function paint() {
+      document.getElementById('player').innerHTML = `
+        <div class="player-card has-media">
+          <div class="step-tabs">
+            ${[0, 1, 2].map(j => `<button type="button" data-s="${j}" ${!showGif && step === j ? 'aria-current="step"' : ''}>Шаг ${j + 1}</button>`).join('')}
+          </div>
+          <div class="media-stage ${showGif ? 'gif-mode' : ''}">
+            <img src="${showGif ? 'post.gif?v=20' : `photos/11-${step}.webp?v=20`}" alt="${story[step]}">
+            <div class="media-overlay-bar">
+              <button type="button" class="media-pill" id="tg">${showGif ? '📷 По шагам' : '▶ Показать GIF'}</button>
+            </div>
+          </div>
+          <div class="step-body">
+            <div>
+              <span class="brow">${showGif ? 'Вся игра' : titles[step]}</span>
+              <p>${showGif ? story.slice(0, 3).join(' ') : story[step]}</p>
+              <div class="speech-box">
+                <span class="brow">Скажите малышу</span>
+                <div class="speech-quote">«${showGif ? story.slice(3, 6).map(r => r.split('/')[1]).join(' ') : story[step + 3].split('/')[1]}»</div>
+              </div>
+            </div>
+            ${!showGif ? `
+              <div class="step-nav">
+                <button type="button" class="btn-soft" data-s="${step - 1}" ${step === 0 ? 'disabled' : ''}>← Назад</button>
+                <button type="button" class="btn-primary" data-s="${step < 2 ? step + 1 : 0}">${step < 2 ? 'Дальше →' : '↻ Сначала'}</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>`;
+      document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { step = Math.max(0, Math.min(2, +b.dataset.s)); showGif = false; paint(); });
+      document.getElementById('tg').onclick = () => { showGif = !showGif; paint(); };
+    }
+    paint();
+  </script>
+</body>
+</html>
