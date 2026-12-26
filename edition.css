@@ -66,3 +66,13 @@ body .brow{color:#993800}
 body .welcome-hero .brow{color:#ffb07d}
 body .nav-inner button[aria-current=page]{color:#923500}
 body .welcome-hero .hero-body button{min-height:48px}
+.demo23{margin:0 auto 15px;max-width:560px;border:1px solid var(--border);border-radius:20px;overflow:hidden;background:var(--surface)}
+.demo23-stage img{width:100%;height:auto;aspect-ratio:520/340;display:block;background:var(--surface-soft)}
+.demo23 figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 14px}
+.demo23 figcaption span{font-size:14px;font-weight:700;color:var(--muted)}
+.demo23 figcaption button,[data-demo-return]{font-size:15px;min-height:44px;padding:9px 14px}
+.demo23 figcaption button{width:auto;flex-shrink:0}
+[data-demo-host]{scroll-margin-top:85px}
+[data-demo-return]{margin-bottom:14px}
+.game-tile .demo-thumb{object-fit:contain;background:#fff3df}
+@media(max-width:365px){.demo23 figcaption{flex-wrap:wrap}.demo23 figcaption button{flex-grow:1}}

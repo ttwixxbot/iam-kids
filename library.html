@@ -8,7 +8,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="app.css?v=20">
-<link rel="stylesheet" href="edition.css?v=22"></head>
+<link rel="stylesheet" href="edition.css?v=23"></head>
 <body>
   <header class="app-header">
     <div class="header-inner">
@@ -20,26 +20,25 @@
   <main style="padding-bottom:44px">
     <div class="card-box soft">
       <span class="brow">Теперь в основном приложении</span>
-      <h2>Все 49 разговорных игр переехали в единый каталог</h2>
-      <p style="font-size:15px">Там подставляется имя вашего малыша, работает общее избранное, поиск по ситуациям и единый дневник.</p>
-      <a href="./#games" class="btn-primary btn-sm" style="display:inline-flex;align-items:center;text-decoration:none;color:#fff;margin-top:6px">Открыть в основном приложении →</a>
+      <h2>49 разговорных игр с GIF</h2>
+      <p style="font-size:15px">У каждой игры есть демонстрация первого варианта. В основном приложении доступны поиск, избранное и дневник.</p>
+      <a href="./#games" class="btn-primary btn-sm" style="display:inline-flex;align-items:center;text-decoration:none;color:#191919;margin-top:6px">Открыть в основном приложении →</a>
     </div>
 
     <div id="libRoot"></div>
   </main>
 
-  <script src="library-data.js?v=20"></script>
+  <script src="library-data.js?v=23"></script>
+  <script src="demo-player.js?v=23"></script>
   <script>
     const esc = x => String(x).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-    let kidName = 'Малыш';
+    let kidName = 'Малыш', previewOnly = false;
     try {
       const st = JSON.parse(localStorage.getItem('iamKidsStore_v2'));
       const active = st?.kids?.find(k => k.id === st.activeId);
-      if (active?.p?.name) kidName = active.p.name;
-      else {
-        const leg = JSON.parse(localStorage.getItem('iamPlan3'));
-        if (leg?.p?.name) kidName = leg.p.name;
-      }
+      const profile = st ? active?.p : JSON.parse(localStorage.getItem('iamPlan3'))?.p;
+      if (profile?.name) kidName = profile.name;
+      previewOnly = profile?.loss === 1 || [profile?.concern].flat().some(c => c === 3 || c === 4);
     } catch {}
 
     let cur = 0, variant = 0;
@@ -53,20 +52,26 @@
           </label>
           <span class="tag cat-4" style="margin-top:8px">${esc(LIBRARY_TOPICS[libraryTopicIndex(cur)])}</span>
           <h1 style="margin:8px 0 6px">${esc(title)}</h1>
-          <p class="muted">${esc(stuff)}</p>
+          <p class="muted">${previewOnly ? 'Для ознакомления взрослым. Не просите ребёнка повторять действия.' : esc(stuff)}</p>
+          <div data-demo-host></div>
           <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0">
             <small>Вариант ${variant + 1} из ${arr.length}</small>
             <button type="button" class="btn-soft btn-sm" id="nextVar">↻ Другой вариант</button>
           </div>
-          <p style="font-size:17px">${esc(formatKidName(move, kidName).replace(/\.$/, ''))}.</p>
+          <p ${previewOnly?'hidden':''} style="font-size:17px">${esc(formatKidName(move, kidName).replace(/\.$/, ''))}.</p>
           <div class="speech-box">
-            <span class="brow">Скажите малышу</span>
+            <span class="brow">${previewOnly?'Пример фразы':'Скажите малышу'}</span>
             <div class="speech-quote">«${esc(formatKidName(line, kidName))}»</div>
           </div>
-          <p style="font-size:15px"><b>Как ответить:</b> ${esc(LIBRARY_RESPONSES[cur])}</p>
+          <p ${previewOnly?'hidden':''} style="font-size:15px"><b>Как ответить:</b> ${esc(LIBRARY_RESPONSES[cur])}</p>
         </div>`;
+      conversationDemo(document.querySelector('[data-demo-host]'), cur, variant, `demos/${cur}.gif`, `demos/${cur}.webp`, () => {
+        variant = 0;
+        draw();
+        document.querySelector('[data-demo-host]').scrollIntoView({block:'start'});
+      });
       document.getElementById('selTopic').onchange = e => { cur = +e.target.value; variant = 0; draw(); };
-      document.getElementById('nextVar').onclick = () => { variant = (variant + 1) % arr.length; draw(); };
+      document.getElementById('nextVar').onclick = () => { variant = (variant + 1) % arr.length; draw(); document.querySelector('[data-demo-host]').scrollIntoView({block:'start'}); };
     }
     draw();
   </script>

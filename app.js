@@ -83,6 +83,8 @@
     return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 86400000;
   };
   const photoUrl = (id, k = 0) => `photos/${id}-${k}.webp${id === 11 ? '?v=20' : ''}`;
+  const demoUrl = id => `demos/${id}.gif`;
+  const demoPoster = id => `demos/${id}.webp`;
   const gifUrl = id => id === 11 ? 'post.gif?v=20' : `loops/${id}.gif?v=16`;
 
   const multiKey = k => ['concern', 'goals', 'likes'].includes(k);
@@ -1008,8 +1010,8 @@
 
       <div class="chip-row" aria-label="Раздел игр">
         ${[
-          ['all', `Все · ${DB.length + LIBRARY_GAMES.length}`],
-          ['photo', `GIF и фото · ${DB.length}`],
+          ['all', `Все с GIF · ${DB.length + LIBRARY_GAMES.length}`],
+          ['photo', `С фото · ${DB.length}`],
           ['text', `Разговоры · ${LIBRARY_GAMES.length}`],
           ['fav', `♥ Избранное${totalFav ? ' · ' + totalFav : ''}`]
         ].map(([id, label]) => `
@@ -1051,8 +1053,8 @@
             const topic = LIBRARY_TOPICS[libraryTopicIndex(i)];
             const played = kid.logs.some(l => l.libId === i);
             return `
-              <button type="button" class="game-tile text-only" data-open-lib="${i}">
-                <div class="game-tile-icon cat-4">${i === 48 ? '🤲' : '💬'}</div>
+              <button type="button" class="game-tile" data-open-lib="${i}">
+                <img class="game-tile-thumb demo-thumb" loading="lazy" decoding="async" alt="" src="${demoPoster(i)}">
                 <div class="game-tile-info">
                   <span class="tag cat-4">${kid.libFav.includes(i) ? '♥ ' : ''}${esc(topic)}${played ? ' · ✓' : ''}</span>
                   <b>${esc(item[0])}</b>
@@ -1306,7 +1308,7 @@
     const [move, line] = arr[ui.libVariant];
     const topic = LIBRARY_TOPICS[libraryTopicIndex(ui.libId)];
     const [sigAction, sigHint] = LIBRARY_SIGNALS[ui.libId];
-    if(safetyLevel(kid.p)>=3)return `<span class="tag cat-4">${esc(topic)}</span><h1>${esc(title)}</h1><p class="catalog-note">Для ознакомления взрослым. Не просите ребёнка повторять действия.</p><div class="card-box"><small>Вариант ${ui.libVariant+1} из ${arr.length}</small><h2>Пример фразы</h2><p>${esc(line)}</p><button class="btn-soft" data-act="nextLibVariant">Другой вариант</button></div>`;
+    if(safetyLevel(kid.p)>=3)return `<span class="tag cat-4">${esc(topic)}</span><h1>${esc(title)}</h1><p class="catalog-note">Для ознакомления взрослым. Не просите ребёнка повторять действия.</p><div data-demo-host></div><div class="card-box"><small>Вариант ${ui.libVariant+1} из ${arr.length}</small><h2>Пример фразы</h2><p>${esc(line)}</p><button class="btn-soft" data-act="nextLibVariant">Другой вариант</button></div>`;
     const speechTips = [
       'Попроще: покажите одно движение и назовите его одним словом. Можно просто поиграть молча.',
       'Слово + слово: добавьте к слову малыша одно своё (на «мяч» ответьте «мяч катится»).',
@@ -1321,6 +1323,7 @@
       <div class="tools-bar">
         <span class="tool-pill">🧺 ${esc(stuff)}</span>
       </div>
+      <div data-demo-host></div>
 
       <div class="card-box">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
@@ -1518,7 +1521,7 @@
         </div>
         ${tip ? `<details><summary>Что попробовать в следующий раз</summary><p>${esc(tip)}</p></details>` : ''}
         <div class="row no-print" style="margin-top:10px">
-          <button type="button" class="btn-soft btn-sm" style="flex:1" ${isLib ? `data-open-lib="${l.libId}"` : `data-open-game="${l.id}"`}>Повторить</button>
+          <button type="button" class="btn-soft btn-sm" style="flex:1" ${isLib ? `data-open-lib="${l.libId}" data-lib-variant="${l.libVariant ?? 0}"` : `data-open-game="${l.id}"`}>Повторить</button>
           <button type="button" class="btn-ghost btn-sm" data-edit-log="${idx}">Изменить</button>
           <button type="button" class="btn-ghost btn-sm" style="color:var(--danger)" data-del-log="${idx}">Удалить</button>
         </div>
@@ -2133,7 +2136,30 @@
     else if (ui.page === 'profile') html = renderProfile();
     main.innerHTML = html;
 
+    if (ui.page === 'libgame') {
+      conversationDemo(main.querySelector('[data-demo-host]'), ui.libId, ui.libVariant,
+        demoUrl(ui.libId), demoPoster(ui.libId), () => setConversationVariant(0));
+    }
     bindMedia();
+  }
+
+  function setConversationVariant(index) {
+    // Switching the example should not erase a partially typed journal entry.
+    const signal = $('#libSignal')?.value;
+    const kind = $('#libKind')?.selectedIndex;
+    const expanded = $('#libSignal')?.closest('details')?.open;
+    ui.libVariant = index;
+    ui.libSavedIdx = null;
+    render();
+    if ($('#libSignal') && signal != null) {
+      $('#libSignal').value = signal;
+      $('#libKind').selectedIndex = kind;
+      if (expanded) $('#libSignal').closest('details').open = true;
+    }
+    const host = $('[data-demo-host]');
+    const focus = host.querySelector('[data-demo-return]') || $('[data-act="nextLibVariant"]');
+    focus?.focus({preventScroll:true});
+    host.scrollIntoView({block:'start'});
   }
 
   // Refresh only the demonstration, preserving notes, details and the current scroll.
@@ -2246,7 +2272,7 @@
     if (target.dataset.openLib != null) {
       ui.fromIntro=false;
       const id = Number(target.dataset.openLib);
-      navigate('libgame', { libId: id, libVariant: 0, libSavedIdx: null }, true);
+      navigate('libgame', { libId: id, libVariant: Number(target.dataset.libVariant) || 0, libSavedIdx: null }, true);
       return;
     }
 
@@ -2602,8 +2628,7 @@
     }
 
     if (act === 'nextLibVariant') {
-      ui.libVariant = (ui.libVariant + 1) % LIBRARY_GAMES[ui.libId][2].length;
-      render();
+      setConversationVariant((ui.libVariant + 1) % LIBRARY_GAMES[ui.libId][2].length);
       return;
     }
     if (act === 'libQuickDone') return logLibGame(true);

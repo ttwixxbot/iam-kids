@@ -1,5 +1,5 @@
-const NAME='iam-kids-v22-'+self.registration.scope;
-const CORE=['./','index.html','app.css','combined.css','media.css','room.js','edition.css','room/car.webp','room/cube.webp','room/garage.webp','room/ball.webp','app.js','preview.js','games.js','scriptbook.js','guide.js','purpose.js','observations.js','coach.js','journey.js','library-data.js','icon.svg','icon-192.png','icon-512.png','manifest.webmanifest','fonts/nunito-cyrillic-wght-normal.woff2','fonts/nunito-latin-wght-normal.woff2','photos/home.webp'];
+const NAME='iam-kids-v23-'+self.registration.scope;
+const CORE=['./','index.html','app.css','combined.css','media.css','room.js','edition.css','room/car.webp','room/cube.webp','room/garage.webp','room/ball.webp','app.js','demo-player.js','library.html','preview.js','games.js','scriptbook.js','guide.js','purpose.js','observations.js','coach.js','journey.js','library-data.js','icon.svg','icon-192.png','icon-512.png','manifest.webmanifest','fonts/nunito-cyrillic-wght-normal.woff2','fonts/nunito-latin-wght-normal.woff2','photos/home.webp'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(NAME).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',event=>{
