@@ -474,6 +474,7 @@
   }
 
   function navigate(nextPage, opts = {}, push = true) {
+    $('#toast')?.classList.remove('show');
     ui.scrollMap[ui.page] = window.scrollY;
     ui.page = nextPage;
     if (['today', 'all', 'diary', 'profile'].includes(nextPage)) {
@@ -497,6 +498,7 @@
   function goBack() {
     if (ui.page === 'onboarding' && ui.obStep > 0) {
       ui.obStep--;
+      window.scrollTo(0,0);
       render();
       return;
     }
@@ -566,6 +568,7 @@
     ui.obStep = 0;
     ui.obExactAge = false;
     ui.obForNewKid = forNewKid;
+    ui.ageChosen = false;
     ui.obDraft = {
       name: '',
       months: 30,
@@ -620,11 +623,11 @@
     }
     kid.p = JSON.parse(JSON.stringify(draft));
     kid.checked = calDay();
-    kid.history.push({ date: new Date().toLocaleString('ru-RU'), data: JSON.parse(JSON.stringify(kid.p)) });
+    if(!draft.quickStart) kid.history.push({ date: new Date().toLocaleString('ru-RU'), data: JSON.parse(JSON.stringify(kid.p)) });
     kid.route = { id: Date.now(), weeks: 0, slots: {} };
     ui.routeDay = null;
     saveStore();
-    showToast(kid.p.name ? `План для ${kid.p.name} готов!` : 'План игр готов!');
+
     navigate('today', {}, true);
   }
 
@@ -643,7 +646,7 @@
         ['today', 'Сегодня'],
         ['all', 'Игры'],
         ['diary', 'Дневник'],
-        ['profile', 'Профиль']
+
       ].map(([id, label]) => `
         <button type="button" data-nav="${id}" ${ui.tab === id ? 'aria-current="page"' : ''}>
           ${ICONS[id]}<span>${label}</span>
@@ -673,12 +676,14 @@
 
     if (ui.page === 'game' || ui.page === 'libgame') {
       const previewMode = safetyLevel(kid.p)>=3 || (ui.page==='game' && !isAllowed(DB[ui.gameId],kid.p));
+      const saved=(ui.page==='game'?ui.savedTodayLogIdx:ui.libSavedIdx)!=null;
       const isFav = ui.page === 'game' ? kid.fav.includes(ui.gameId) : kid.libFav.includes(ui.libId);
       header.innerHTML = `<div class="header-inner">
         <button type="button" class="icon-btn" data-act="back">${ICONS.back}Назад</button>
         <div class="header-actions">
           <button ${previewMode ? 'hidden style="display:none"' : ''} type="button" class="icon-btn" data-act="shareGame" aria-label="Поделиться игрой с близкими">${ICONS.share}<span>Поделиться</span></button>
           <button type="button" class="icon-btn ${isFav ? 'fav-on' : ''}" data-act="toggleFav" aria-label="${isFav ? 'Убрать из избранного' : 'В избранное'}" aria-pressed="${isFav}">${isFav ? ICONS.heartFill : ICONS.heart}</button>
+          ${previewMode?'':`<button class="btn-primary btn-sm" data-act="toResult">${saved?'Записано ✓':'К итогу ↓'}</button>`}
         </div>
       </div>`;
       return;
@@ -687,10 +692,10 @@
     // Top-level tabs: clean Brand + Child Switcher (NO redundant Back button!)
     const pillText = kid.p
       ? `${kid.p.name || 'Малыш'} · ${formatAge(computeMonths(kid.p))}`
-      : 'Настроить профиль';
+      : 'Профиль';
     header.innerHTML = `<div class="header-inner">
       ${BRAND_HTML}
-      <button type="button" class="kid-pill" data-act="${kid.p ? 'openKids' : 'startOnboarding'}">
+      <button type="button" class="kid-pill" data-nav="profile" aria-label="Профиль семьи">
         <span>${esc(pillText)}</span>
       </button>
     </div>`;
@@ -712,8 +717,7 @@
             <div class="hero-body">
               <span class="brow">От 1,5 до 5 лет · 2–5 минут в день</span>
               <h1>Поиграем вместе?</h1>
-              <p>Выберите игру на пару минут или соберите план под интересы ребёнка.</p>
-              <button class="btn-primary" data-act="playRoom">Попробовать без анкеты →</button>
+
             </div>
           </section>
         ` : `<h1>Добавить ребёнка</h1><p class="muted">У каждого малыша будет свой план игр и отдельный дневник.</p>`}
@@ -722,7 +726,7 @@
           <h2>Сколько малышу сейчас?</h2>
           <div class="age-grid">
             ${AGE_PRESETS.map(a => `
-              <button type="button" class="age-card" data-ob-age="${a.months}" aria-pressed="${!ui.obExactAge && d.months === a.months}">
+              <button type="button" class="age-card" data-ob-age="${a.months}" aria-pressed="${ui.ageChosen && !ui.obExactAge && d.months === a.months}">
                 <b>${a.label}</b>
                 <small>${a.sub}</small>
               </button>
@@ -730,7 +734,7 @@
           </div>
 
           <button type="button" class="btn-ghost btn-sm" style="padding-left:0;margin-bottom:6px" data-act="toggleExactAge">
-            ${ui.obExactAge ? '↑ Выбрать примерно' : '📅 Указать месяц рождения (возраст обновится сам)'}
+            ${ui.obExactAge ? '↑ Выбрать примерно' : 'Указать месяц и год рождения'}
           </button>
 
           ${ui.obExactAge ? `
@@ -744,11 +748,15 @@
             </div>
           ` : ''}
 
+          <button type="button" class="btn-primary" data-act="startSimple" ${ui.ageChosen?'':'disabled'}>Подобрать игру →</button>
+          <button type="button" class="btn-soft" style="margin-top:10px" data-act="obNext">Уточнить речь и ограничения</button>
+          <p class="muted" style="font-size:14px;margin:10px 0">Если у ребёнка есть ограничения, укажите их до подбора игры.</p>
+          <details id="optionalName"><summary>Добавить имя</summary>
           <label>Имя ребёнка <small>(необязательно)</small>
             <input id="obName" maxlength="24" autocomplete="off" placeholder="Например, Саша" value="${esc(d.name)}">
           </label>
 
-          <button type="button" class="btn-primary" style="margin-top:14px" data-act="obNext">Подобрать игры →</button>
+          </details>
           <p class="muted" style="font-size:13px;margin-top:10px">Всё хранится только на вашем устройстве. Игры носят развивающий характер и не заменяют врача.</p>
         </div>
 
@@ -809,9 +817,9 @@
     if (!kid.p) {
       return `
         <div class="card-box soft">
-          <h2>Составим личный план?</h2>
+          <h2>Во что поиграем?</h2>
           <p>Укажите возраст малыша, и мы подберём игры на каждый день.</p>
-          <button type="button" class="btn-primary" data-act="startOnboarding">Настроить подбор</button>
+          <button type="button" class="btn-primary" data-act="startOnboarding">Выбрать возраст</button>
         </div>
         ${renderQuickSituations()}
         ${renderQuickIdeaCard(kid)}
@@ -831,9 +839,6 @@
     const alertsList = needsPediatricianNotice(kid.p);
     const needCheck = calDay() - (kid.checked ?? calDay()) >= 14;
 
-    // Pick a bonus no-prep conversation game for today
-    const ideaIdx = (calDay() + active) % LIBRARY_GAMES.length;
-
     return `
       ${alertsList.length ? `
         <div class="card-box warn">
@@ -850,27 +855,7 @@
         </div>
       ` : ''}
 
-      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px">
-        <h1 style="margin:0">${r.weeks ? `Неделя ${week + 1} из ${r.weeks}` : 'План на 3 дня'}</h1>
-        <small>${done.size} из ${days} дн.</small>
-      </div>
-
-      ${r.weeks ? `
-        <select id="selectWeek" aria-label="Выбрать неделю" style="margin-bottom:8px">
-          ${Array.from({ length: r.weeks }, (_, j) => `<option value="${j}" ${week === j ? 'selected' : ''}>Неделя ${j + 1} · ${themes[j][0]}</option>`).join('')}
-        </select>
-        <p class="muted" style="font-size:14px;margin-bottom:10px">${esc(weekTheme[1])}</p>
-      ` : ''}
-
-      <progress max="${days}" value="${done.size}" aria-label="Прогресс плана" style="margin-bottom:12px"></progress>
-
-      <div class="seg">
-        ${[0, 1, 2].map(j => {
-          const slotIdx = week * 3 + j;
-          return `<button type="button" data-slot="${slotIdx}" aria-pressed="${active === slotIdx}">${done.has(slotIdx) ? '✓ ' : ''}День ${j + 1}</button>`;
-        }).join('')}
-      </div>
-
+      <h1>${isDone?'Уже поиграли':'Игра на сегодня'}</h1>
       ${g ? `<article class="plan-card">
         <div class="plan-card-img">
           <img src="${photoUrl(g.id, g.id === 1 ? 2 : 0)}" alt="${esc(g.title)}" fetchpriority="high">
@@ -894,31 +879,32 @@
         <button class="btn-ghost" data-nav="diary">Открыть дневник</button>
       </div>`}
 
+      ${isDone && next<days?`<button class="btn-soft" data-slot="${next}">Следующая игра →</button>`:''}
+      ${next===days?'<button class="btn-primary" data-act="newSelection">Подобрать ещё три игры</button>':''}
+      <details id="morePlan"><summary>Мой план · ${done.size} из ${days}</summary>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px">
+        <h3 style="margin:0">${r.weeks ? `Неделя ${week + 1} из ${r.weeks}` : 'План на 3 дня'}</h3>
+        <small>${done.size} из ${days} дн.</small>
+      </div>
+
+      ${r.weeks ? `
+        <select id="selectWeek" aria-label="Выбрать неделю" style="margin-bottom:8px">
+          ${Array.from({ length: r.weeks }, (_, j) => `<option value="${j}" ${week === j ? 'selected' : ''}>Неделя ${j + 1} · ${themes[j][0]}</option>`).join('')}
+        </select>
+        <p class="muted" style="font-size:14px;margin-bottom:10px">${esc(weekTheme[1])}</p>
+      ` : ''}
+
+      <progress max="${days}" value="${done.size}" aria-label="Прогресс плана" style="margin-bottom:12px"></progress>
+
+      <div class="seg">
+        ${[0, 1, 2].map(j => {
+          const slotIdx = week * 3 + j;
+          return `<button type="button" data-slot="${slotIdx}" aria-pressed="${active === slotIdx}">${done.has(slotIdx) ? '✓ ' : ''}День ${j + 1}</button>`;
+        }).join('')}
+      </div>
+
       ${g&&safetyLevel(kid.p)<3?'<button class="btn-ghost" data-act="printWeek">Печать плана или сохранение в PDF</button>':''}
-      ${roomCard(kid)}
-      ${isDone && next < days ? `
-        <div class="card-box soft" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-          <div>
-            <b>Отлично поиграли!</b>
-            <p style="font-size:14px;margin:2px 0 0">Хотите сыграть ещё одну игру сегодня?</p>
-          </div>
-          <button type="button" class="btn-primary btn-sm" data-slot="${next}">${r.weeks ? `Неделя ${Math.floor(next / 3) + 1} · ` : ''}День ${(next % 3) + 1} →</button>
-        </div>
-      ` : ''}
-
-      ${next === days ? `
-        <div class="card-box warm">
-          <h2>План завершён! 🎉</h2>
-          <p>Посмотрите, какие моменты и слова малыша вы сохранили, или выберите новый маршрут.</p>
-          <button type="button" class="btn-primary btn-sm" data-nav="diary">Открыть дневник</button>
-        </div>
-      ` : ''}
-
       ${!r.weeks ? '<button type="button" class="btn-soft" data-course="2">План на 2 недели · 6 занятий</button>' : ''}
-      <h2>Подобрать по ситуации</h2>
-      ${renderQuickSituations()}
-      ${safetyLevel(kid.p) < 3 ? renderQuickIdeaCard(kid, ideaIdx) : ''}
-
       <details ${next === days ? 'open' : ''}>
         <summary>${r.weeks ? 'Изменить длительность плана' : 'Планы на 1, 3 или 6 месяцев'}</summary>
         <p class="muted" style="font-size:14px;margin-bottom:10px">Три коротких занятия в неделю в вашем ритме. Все планы бесплатны, записи дневника сохранятся.</p>
@@ -930,6 +916,7 @@
             [24, '6 месяцев · 24 недели']
           ].filter(([w]) => r.weeks || w !== 2).map(([w, label]) => `<button type="button" class="${r.weeks === w ? 'btn-primary' : 'btn-soft'}" data-course="${w}">${label}</button>`).join('')}
         </div>
+      </details>
       </details>
     `;
   }
@@ -1003,7 +990,7 @@
     const totalShown = photoMatches.length + textMatches.length;
 
     return `
-      <div class="catalog-title"><h1>Игры</h1>${kid.p&&suggested.length?`<button class="btn-soft btn-sm" data-cat-scope="${ui.catScope==='personal'?'all':'personal'}" aria-pressed="${ui.catScope==='personal'}">${ui.catScope==='personal'?'Все игры':'По анкете · '+suggested.length}</button>`:''}</div>
+      <div class="catalog-title"><h1>Игры</h1>${kid.p&&suggested.length?`<button class="btn-soft btn-sm" data-cat-scope="${ui.catScope==='personal'?'all':'personal'}" aria-pressed="${ui.catScope==='personal'}">${ui.catScope==='personal'?'Все игры':(kid.p.quickStart?'По возрасту · ':'По анкете · ')+suggested.length}</button>`:''}</div>
 
       ${!ui.search && ui.catScope==='all' && ui.catSit==='all' && ui.catGroup===-1?roomCard(kid):''}
       <input id="catSearch"  type="search" aria-label="Поиск игр" placeholder="Поиск: мяч, книжка, без игрушек…" value="${esc(ui.search)}" style="margin-bottom:10px">
@@ -1019,11 +1006,13 @@
         `).join('')}
       </div>
 
+      <details id="filters" ${ui.catGroup!==-1||ui.catSit!=='all'?'open':''}><summary>Направление и ситуация</summary>
       <div class="catalog-selects">
         ${groups.length?`<select aria-label="Направление" id="catalogDirection"><option value="-1">Все направления</option>${groups.map(({i,label})=>`<option value="${i}" ${ui.catGroup===i?'selected':''}>${GROUPS[i]}</option>`).join('')}</select>`:''}
         <select aria-label="Ситуация" id="catalogSituation">${available.map(t=>`<option value="${t.id}" ${ui.catSit===t.id?'selected':''}>${t.label}</option>`).join('')}</select>
       </div>
-      ${ui.catScope==='personal'?'<p class="catalog-note">По анкете · Подборка с учётом возраста и ограничений.</p>':''}
+      </details>
+      ${ui.catScope==='personal'&&!kid.p?.quickStart?'<p class="catalog-note">По анкете · Подборка с учётом возраста и ограничений.</p>':''}
       ${safetyLevel(kid.p)>=3?'<p class="catalog-note">Режим просмотра для взрослых. Игры можно изучить без повторения движений.</p>':''}
       <div style="display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px">
         <small>Найдено: ${totalShown}</small>
@@ -1248,7 +1237,7 @@
             ${renderReactionEditor(g, m, savedLog)}
           </details>
           <div class="row" style="margin-top:8px">
-            <button type="button" class="btn-primary" data-nav="today">К плану</button>
+            <button type="button" class="btn-primary" data-nav="today">К игре дня</button>
             <button type="button" class="btn-soft" data-nav="diary">В дневник</button>
           </div>
         ` : `
@@ -1442,7 +1431,7 @@
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px">
           <div>
             <small>За последние ${ui.diaryDays} дней</small>
-            <div style="font-size:28px;font-weight:900;line-height:1.1;margin-top:2px">${activeCount} ${activeCount === 1 ? 'день' : (activeCount >= 2 && activeCount <= 4 ? 'дня' : 'дней')} вместе</div>
+            <div style="font-size:28px;font-weight:900;line-height:1.1;margin-top:2px">${activeCount} ${({one:'день',few:'дня'})[new Intl.PluralRules('ru').select(activeCount)] || 'дней'} вместе</div>
           </div>
           <small>Записей · ${recentLogs.length}</small>
         </div>
@@ -1542,6 +1531,7 @@
     if (!kid.p) {
       return `<div class="card-box"><p>Сначала заполните профиль малыша, чтобы видеть динамику.</p><button type="button" class="btn-primary btn-sm" data-act="startOnboarding">Заполнить</button></div>`;
     }
+    if(!h.length)return '<div class="card-box"><h2>Что меняется со временем</h2><p>Заполните первую анкету, чтобы позже сравнить ответы. Игры уже сохраняются в дневнике.</p><button class="btn-primary" data-act="openSurvey">Заполнить анкету</button></div>';
     const compareKeys = ['months', 'voice', 'understand', 'hands', 'body', 'goals', 'likes', 'touch', 'concern'];
     let diffHtml = '';
     if (h.length > 1) {
@@ -1589,7 +1579,7 @@
       <div class="card-box" id="doctorSheet">
         <span class="brow">Сводка наблюдений семьи · ${todayStr()}</span>
         <h2>${esc(p?.name || 'Ребёнок')}${p ? ' · ' + formatAge(computeMonths(p)) : ''}</h2>
-        ${p ? `
+        ${p && !p.quickStart ? `
           <p style="font-size:15px"><b>Общение:</b> ${esc(describeField(p, p.voice != null ? 'voice' : 'speech') || 'не указано')}</p>
           ${p.example ? `<p style="font-size:15px"><b>Пример дома:</b> «${esc(p.example)}»</p>` : ''}
           ${p.situation ? `<p style="font-size:15px"><b>Заметка семьи:</b> ${esc(p.situation)}</p>` : ''}
@@ -1609,6 +1599,8 @@
     const kid = activeKid();
     return `
       <h1>Профиль семьи</h1>
+      ${kid.p?.quickStart?'<p class="muted">Игры подобраны по возрасту. В анкете можно уточнить интересы и ограничения.</p>':''}
+      ${!kid.p?'<button class="btn-primary" data-act="startOnboarding">Выбрать возраст</button>':''}
 
       <div class="card-box">
         <span class="brow">Дети</span>
@@ -2134,7 +2126,12 @@
     else if (ui.page === 'libgame') html = renderLibGame();
     else if (ui.page === 'diary') html = renderDiary();
     else if (ui.page === 'profile') html = renderProfile();
+    const opened = Array.from(main.querySelectorAll('details[open][id]'),el=>el.id);
     main.innerHTML = html;
+    for(const id of ['optionalName','morePlan','filters']){
+      const el=document.getElementById(id);
+      if(el && opened.includes(id))el.open=true;
+    }
 
     if (ui.page === 'libgame') {
       conversationDemo(main.querySelector('[data-demo-host]'), ui.libId, ui.libVariant,
@@ -2371,6 +2368,7 @@
     }
     if (target.dataset.obAge != null) {
       ui.obExactAge = false;
+      ui.ageChosen=true;
       ui.obDraft.months = Number(target.dataset.obAge);
       ui.obDraft.birthYear = null;
       ui.obDraft.birthMonth = null;
@@ -2502,18 +2500,26 @@
     if (!act) return;
 
     if (act === 'back') return goBack();
+    if(act==='newSelection'){
+      const kid=activeKid();
+      kid.route={id:Date.now(),weeks:0,slots:{}};
+      ui.routeDay=null;
+      saveStore();render();window.scrollTo(0,0);return;
+    }
     if (act === 'openKids') return openKidsModal();
     if (act === 'startOnboarding') return startOnboarding(false);
     if (act === 'addKid') return startOnboarding(true);
     if (act === 'openSurvey') return openSurvey();
     if (act === 'toggleExactAge') {
       ui.obDraft.name = $('#obName')?.value.trim() ?? ui.obDraft.name;
+      ui.ageChosen=true;
       ui.obExactAge = !ui.obExactAge;
       if(!ui.obExactAge){ui.obDraft.birthYear=null;ui.obDraft.birthMonth=null;ui.obDraft.months=AGE_PRESETS.reduce((a,b)=>Math.abs(a.months-ui.obDraft.months)<Math.abs(b.months-ui.obDraft.months)?a:b).months}
       render();
       return;
     }
-    if (act === 'obNext') {
+    if (act === 'obNext' || act === 'startSimple') {
+      if(!ui.ageChosen)return showToast('Сначала выберите возраст');
       ui.obDraft.name = $('#obName')?.value.trim() || '';
       if (ui.obExactAge) {
         ui.obDraft.birthYear = Number($('#obBirthYear').value);
@@ -2521,6 +2527,11 @@
         ui.obDraft.months = Math.max(18, Math.min(71, computeMonths(ui.obDraft)));
       }
       if(!validAge(ui.obDraft))return;
+      if(act==='startSimple'){
+        Object.assign(ui.obDraft,{quickStart:true,likes:[],goals:[0,1,2],touch:0});
+        return finishOnboarding();
+      }
+      delete ui.obDraft.quickStart;
       ui.obStep = 1;
       render();
       window.scrollTo(0, 0);
@@ -2547,6 +2558,7 @@
         if(!ui.surveyDraft.goals.includes(group))ui.surveyDraft.goals.push(group)
       }
       forgetSurvey();
+      delete ui.surveyDraft.quickStart;
       kid.p = JSON.parse(JSON.stringify(ui.surveyDraft));
       kid.checked = calDay();
       kid.history.push({ date: new Date().toLocaleString('ru-RU'), data: JSON.parse(JSON.stringify(kid.p)) });
@@ -2610,6 +2622,7 @@
       return;
     }
 
+    if(act==='toResult')return $('.complete-card')?.scrollIntoView({block:'center'});
     if (act === 'quickDone') return logMainGame(true);
     if (act === 'saveReaction') return logMainGame(false);
     if (act === 'hideGame') {

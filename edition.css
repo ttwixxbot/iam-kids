@@ -76,3 +76,12 @@ body .welcome-hero .hero-body button{min-height:48px}
 [data-demo-return]{margin-bottom:14px}
 .game-tile .demo-thumb{object-fit:contain;background:#fff3df}
 @media(max-width:365px){.demo23 figcaption{flex-wrap:wrap}.demo23 figcaption button{flex-grow:1}}
+.nav-inner{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.header-actions [data-act="shareGame"] span{display:none}
+.header-actions [data-act="toResult"]{width:auto;min-height:44px;padding:8px 12px;font-size:15px}
+#morePlan,#filters{margin:14px 0}
+[data-act="startSimple"]:disabled{opacity:.52}
+body[data-page="onboarding"] .welcome-hero img{height:clamp(110px,21vh,215px);object-position:center 42%}
+body[data-page="onboarding"] .hero-body{padding:14px 18px}
+body[data-page="onboarding"] .hero-body h1{margin:4px 0}
+@media(max-width:365px){.header-actions{gap:2px}.header-actions .icon-btn{padding:4px}.header-actions [data-act="toResult"]{padding:6px}}
